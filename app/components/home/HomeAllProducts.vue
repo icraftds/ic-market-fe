@@ -27,17 +27,9 @@ const focusRing = 'tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-
   <section aria-labelledby="all-h" class="tw:mx-auto tw:max-w-shop tw:px-6 tw:pt-14 tw:max-lg:px-4 tw:max-lg:pt-[18px]">
     <div class="tw:mb-[18px] tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:max-lg:mb-2.5">
       <h2 id="all-h" class="tw:m-0 tw:font-display tw:text-2xl tw:font-bold tw:tracking-[-0.01em] tw:max-lg:text-[17px] tw:max-lg:tracking-normal">Semua produk</h2>
-      <label class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted tw:max-lg:hidden">Urutkan
-        <select
-          v-model="sort"
-          class="tw:m-0 tw:rounded-lg tw:border tw:border-solid tw:border-line tw:bg-surface tw:px-3 tw:py-[9px] tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink"
-          :class="focusRing"
-        >
-          <option value="terbaru">Terbaru</option>
-          <option value="termurah">Harga terendah</option>
-          <option value="termahal">Harga tertinggi</option>
-        </select>
-      </label>
+      <div class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted tw:max-lg:hidden">Urutkan
+        <UiSelect v-model="sort" :options="[{ value: 'terbaru', label: 'Terbaru' }, { value: 'termurah', label: 'Harga terendah' }, { value: 'termahal', label: 'Harga tertinggi' }]" aria-label="Urutkan" width="180px" />
+      </div>
     </div>
 
     <div role="tablist" aria-label="Filter kategori" class="tw:mb-5 tw:flex tw:flex-wrap tw:gap-2 tw:max-lg:hidden">

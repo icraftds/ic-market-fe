@@ -1,5 +1,6 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, ref, watch, onMounted } from 'vue'
+import { priceWithAddons } from '~/utils/addons'
 import { fallbackSeller, productJsonLd, productPerks } from '~/utils/productPage'
 
 definePageMeta({ layout: 'storefront' })
@@ -34,6 +35,13 @@ const product = computed(() => (data.value ? { ...data.value.product, perks: pro
 const seller = computed(() => (data.value ? data.value.seller || fallbackSeller(data.value.product) : null))
 const related = computed(() => data.value?.related || [])
 const url = computed(() => `${siteUrl}/product/${product.value?.slug || slug.value}`)
+
+// Add-on terpilih; diisi dari keranjang bila produk sudah ada di sana agar "Beli" tidak menghapus pilihan.
+const cart = useCartStore()
+const addonIds = ref([])
+const restoreAddons = () => { addonIds.value = [...cart.addonIdsOf(product.value?.id)] }
+onMounted(restoreAddons)
+watch(() => product.value?.id, restoreAddons)
 
 const gallery = ref(null)
 const tryLive = () => gallery.value?.tryLive()
@@ -123,7 +131,7 @@ useHead(() => ({
       <div class="tw:mt-[18px] tw:flex tw:flex-wrap tw:items-start tw:gap-7 tw:max-lg:mt-0 tw:max-lg:flex-col tw:max-lg:items-stretch tw:max-lg:gap-3">
         <ProductGallery ref="gallery" :product="product" />
         <aside aria-label="Pembelian" class="tw:flex tw:min-w-0 tw:flex-[1_1_340px] tw:flex-col tw:gap-3.5 tw:max-lg:flex-none">
-          <ProductBuyBox :product="product" :seller="seller" @try="tryLive" />
+          <ProductBuyBox v-model:addon-ids="addonIds" :product="product" :seller="seller" @try="tryLive" />
           <ProductShare class="tw:max-lg:hidden" :url="url" :name="product.name" />
         </aside>
       </div>
@@ -137,6 +145,6 @@ useHead(() => ({
       <ProductRelated :products="related" :seller-name="seller?.name || ''" :seller-slug="seller?.slug || ''" />
     </div>
 
-    <LayoutMobileBuyBar class="tw:lg:hidden" :price="product.price" :product-id="product.id" />
+    <LayoutMobileBuyBar class="tw:lg:hidden" :price="priceWithAddons(product, addonIds)" :product-id="product.id" :addon-ids="product.addons?.length ? addonIds : undefined" />
   </div>
 </template>

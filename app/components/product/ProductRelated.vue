@@ -29,10 +29,12 @@ const tint = (p) => tintClass[String(p.tint || '').toLowerCase()] || tintClass['
         v-for="p in products"
         :key="p.id"
         :to="`/product/${p.slug}`"
-        class="tw:flex tw:flex-col tw:overflow-hidden tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:text-ink tw:no-underline tw:hover:text-brand tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
+        class="ui-lift tw:flex tw:flex-col tw:overflow-hidden tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:text-ink tw:no-underline tw:hover:text-brand tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
       >
+        <span class="ui-zoom tw:block">
         <img v-if="p.image" :src="p.image" :alt="p.name" loading="lazy" decoding="async" class="tw:block tw:aspect-[4/3] tw:w-full tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:object-cover">
         <span v-else role="img" :aria-label="p.name" class="tw:block tw:aspect-[4/3] tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:bg-linear-135 tw:to-bg" :class="tint(p)" />
+        </span>
         <span class="tw:flex tw:flex-col tw:gap-2.5 tw:px-4 tw:pt-3.5 tw:pb-4">
           <span class="tw:line-clamp-2 tw:min-h-[39px] tw:font-sans tw:text-sm tw:leading-[1.4] tw:font-semibold">{{ p.name }}</span>
           <span v-if="Number(p.price) === 0" class="tw:font-display tw:text-[17px] tw:font-extrabold">Gratis</span>

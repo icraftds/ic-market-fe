@@ -14,7 +14,7 @@ if (isEdit) seller.loadForm(props.productId)
 else seller.newForm()
 
 // Kunci error server -> bagian form yang memuatnya (untuk menggulir ke field bermasalah).
-const SECTION = { name: 'info', category: 'info', price: 'info', license: 'info', summary: 'info', description: 'info', tags: 'info', features: 'fitur', tech: 'fitur', gallery: 'galeri', file: 'file', version: 'file', slug: 'seo', seoTitle: 'seo', seoDescription: 'seo', status: 'h-pub' }
+const SECTION = { name: 'info', category: 'info', price: 'info', license: 'info', summary: 'info', description: 'info', tags: 'info', features: 'fitur', tech: 'fitur', gallery: 'galeri', file: 'file', version: 'file', slug: 'seo', seoTitle: 'seo', seoDescription: 'seo', status: 'h-pub', addons: 'addon' }
 function scrollTo(id) {
   if (import.meta.client) document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 }
@@ -69,6 +69,7 @@ async function publish() {
         <SellerFormFile />
         <SellerFormPreview />
         <SellerFormSeo />
+        <SellerFormAddons />
       </div>
       <aside class="tw:flex tw:min-w-0 tw:flex-[1_1_300px] tw:flex-col tw:gap-3.5 tw:lg:sticky tw:lg:top-6 tw:lg:max-h-[calc(100vh-3rem)] tw:lg:self-start tw:lg:overflow-y-auto">
         <SellerFormPublishCard />

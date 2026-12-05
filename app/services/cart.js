@@ -13,6 +13,7 @@ const mapCartRows = (rows) => (Array.isArray(rows) ? rows : []).map((r) => ({
   cartId: Number(r.cart_id),
   productId: Number(r.id),
   quantity: Number(r.quantity || 1),
+  ...(r.selected_addon_ids?.length ? { addonIds: r.selected_addon_ids } : {}),
   product: mapProduct({ ...r, store: r.store || { slug: r.storeSlug, name: r.storeName } })
 }))
 
@@ -24,16 +25,21 @@ export async function cartCount() {
   return Math.max(0, Number(d?.count) || 0)
 }
 
-export async function addToCart(productId, quantity = 1) {
+export async function addToCart(productId, quantity = 1, addonIds = []) {
   const api = useApi()
   try {
-    return await api('cart', { method: 'POST', body: { product_id: Number(productId), quantity }, auth: 'required' })
+    return await api('cart', { method: 'POST', body: { product_id: Number(productId), quantity, ...(addonIds.length ? { addon_ids: addonIds } : {}) }, auth: 'required' })
   } catch (e) {
     if (e instanceof ApiError && e.status === 422 && e.fieldErrors?.product_id) {
       throw new ApiError({ status: 422, code: 'not_purchasable', message: 'Produk ini tidak tersedia untuk dibeli.', fieldErrors: e.fieldErrors })
     }
     throw e
   }
+}
+
+export async function setCartAddons(cartId, addonIds) {
+  const api = useApi()
+  return api(`cart/${cartId}`, { method: 'PUT', body: { addon_ids: addonIds }, auth: 'required' })
 }
 
 export async function updateCart(cartId, quantity) {
@@ -72,7 +78,7 @@ export async function mergeCart(items) {
     const id = Number(typeof it === 'object' && it ? it.productId ?? it.product_id : it)
     if (!(id > 0) || seen.has(id)) continue
     seen.add(id)
-    rows.push({ product_id: id, quantity: Math.min(99, Math.max(1, Number(it?.quantity) || 1)) })
+    rows.push({ product_id: id, quantity: Math.min(99, Math.max(1, Number(it?.quantity) || 1)), ...(it?.addonIds?.length ? { addon_ids: it.addonIds } : {}) })
   }
   const body = rows.slice(0, 50)
   if (!body.length) return { merged: 0, skipped: [], cart: [] }

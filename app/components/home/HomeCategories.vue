@@ -2,15 +2,26 @@
 /** HomeCategories: "Jelajahi kategori" (desktop grid kartu; ponsel chip geser horizontal, V2Mobile). */
 const catalog = useCatalogStore()
 
+// Warna latar kartu diacak tiap muat halaman. useState: urutan dari server dipakai ulang di klien (hydration aman).
 // Kelas literal agar Tailwind dapat memindai.
-const boxBg = {
-  '#e6ebf5': 'tw:bg-[#e6ebf5]',
-  '#ece8f5': 'tw:bg-[#ece8f5]',
-  '#e4f0ec': 'tw:bg-[#e4f0ec]',
-  '#f3ece4': 'tw:bg-[#f3ece4]',
-  '#e8eaf3': 'tw:bg-[#e8eaf3]',
-  '#efe8e4': 'tw:bg-[#efe8e4]'
-}
+const palette = [
+  'tw:bg-[#dbeafe]',
+  'tw:bg-[#ede9fe]',
+  'tw:bg-[#d1fae5]',
+  'tw:bg-[#ffedd5]',
+  'tw:bg-[#fce7f3]',
+  'tw:bg-[#fef3c7]',
+  'tw:bg-[#cffafe]',
+  'tw:bg-[#ffe4e6]'
+]
+const colors = useState('home-category-colors', () => {
+  const list = [...palette]
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[list[i], list[j]] = [list[j], list[i]]
+  }
+  return list
+})
 
 const catIcon = {
   software: 'code',
@@ -30,12 +41,13 @@ const catIcon = {
     </div>
     <div class="tw:grid tw:grid-cols-[repeat(auto-fill,minmax(170px,1fr))] tw:gap-3 tw:max-lg:hidden">
       <NuxtLink
-        v-for="c in catalog.categories"
+        v-for="(c, i) in catalog.categories"
         :key="c.slug"
         :to="`/kategori/${c.slug}`"
-        class="tw:flex tw:min-h-[120px] tw:flex-col tw:gap-3.5 tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-[18px] tw:text-ink tw:no-underline tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
+        class="ui-lift tw:flex tw:min-h-[120px] tw:flex-col tw:gap-3.5 tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:p-[18px] tw:text-ink tw:no-underline tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
+        :class="colors[i % colors.length]"
       >
-        <span class="tw:grid tw:size-[42px] tw:place-items-center tw:rounded-[11px]" :class="boxBg[c.tint]"><Icon :name="`material-symbols:${catIcon[c.slug] || 'apps'}`" class="tw:size-5 tw:text-ink" aria-hidden="true" /></span>
+        <span class="tw:grid tw:size-[42px] tw:place-items-center tw:rounded-[11px] tw:bg-white/70"><Icon :name="`material-symbols:${catIcon[c.slug] || 'apps'}`" class="tw:size-5 tw:text-ink" aria-hidden="true" /></span>
         <span class="tw:flex tw:flex-col tw:gap-[3px]"><span class="tw:font-sans tw:text-[15px] tw:font-bold">{{ c.name }}</span><span class="tw:font-mono tw:text-[11.5px] tw:font-medium tw:text-muted">{{ c.count }} produk</span></span>
       </NuxtLink>
     </div>

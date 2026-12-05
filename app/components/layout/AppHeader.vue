@@ -97,7 +97,7 @@ const select = () => { close(); input.value?.blur() }
             @keydown="onKey"
           >
           <button v-if="q" type="button" aria-label="Hapus kata kunci" class="tw:min-h-11 tw:cursor-pointer tw:border-0 tw:bg-transparent tw:px-3 tw:font-sans tw:text-base tw:font-semibold tw:text-ink-2" @click="clear"><Icon name="material-symbols:close" class="tw:size-[18px]" aria-hidden="true" /></button>
-          <button type="submit" class="tw:flex tw:min-h-12 tw:cursor-pointer tw:items-center tw:gap-[7px] tw:border-0 tw:bg-brand tw:px-[22px] tw:font-sans tw:text-[13.5px] tw:font-bold tw:text-white">
+          <button type="submit" class="ui-still tw:flex tw:min-h-12 tw:cursor-pointer tw:items-center tw:gap-[7px] tw:border-0 tw:bg-brand tw:px-[22px] tw:font-sans tw:text-[13.5px] tw:font-bold tw:text-white">
             <Icon name="material-symbols:search" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />Cari
           </button>
         </form>

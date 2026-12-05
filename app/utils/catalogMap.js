@@ -2,6 +2,7 @@
 // (lihat app/mocks/products.js) dan membangun query GET /products. Kolom products.summary/license/version/technology/has_docs
 // belum tentu ada di backend: semua dipetakan dengan fallback.
 import { tints, categories as categoryMeta } from '../mocks/products.js'
+import { parseAddons } from './addons.js'
 
 export const catalogSlug = (s) =>
   String(s ?? '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
@@ -81,6 +82,7 @@ export function mapProduct(p, index = 0) {
     desc: p.summary || paragraphs(p.description)[0] || '',
     description: paragraphs(p.description),
     features: Array.isArray(p.features) ? p.features : [],
+    addons: parseAddons(p.addons),
     details,
     tags: Array.isArray(p.tags) ? p.tags.filter((t) => typeof t === 'string') : [],
     tag: p.tag || null,

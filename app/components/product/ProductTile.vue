@@ -50,8 +50,8 @@ const squareBtn = 'tw:relative tw:z-10 tw:m-0 tw:grid tw:size-11 tw:place-items-
 </script>
 
 <template>
-  <article class="tw:relative tw:flex tw:flex-col tw:overflow-hidden tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:font-sans tw:text-ink">
-    <NuxtLink :to="href" tabindex="-1" class="tw:relative tw:block tw:text-ink tw:no-underline">
+  <article class="ui-lift tw:relative tw:flex tw:flex-col tw:overflow-hidden tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:font-sans tw:text-ink">
+    <NuxtLink :to="href" tabindex="-1" class="ui-zoom tw:relative tw:block tw:text-ink tw:no-underline">
       <img
         v-if="product.image"
         :src="product.image"

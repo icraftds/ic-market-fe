@@ -22,7 +22,7 @@ const tones = {
     :class="[
       variant === 'panel' ? 'tw:rounded-panel tw:border-panel-line tw:bg-white tw:text-panel-ink' : ['tw:rounded-card tw:border-line', tones[tone] || tones.default],
       pads[padding] || pads.md,
-      interactive ? 'tw:transition tw:hover:shadow-pop tw:focus-within:ring-2 tw:focus-within:ring-brand' : ''
+      interactive ? 'ui-lift tw:hover:shadow-pop tw:focus-within:ring-2 tw:focus-within:ring-brand' : ''
     ]"
   >
     <slot />

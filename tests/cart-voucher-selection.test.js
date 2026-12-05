@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import vm from 'node:vm'
 import { ref, computed, watch } from 'vue'
+import { selectedAddons, priceWithAddons } from '../app/utils/addons.js'
 
 // Muat store/halaman .vue/.js di vm dengan auto-import Nuxt yang di-stub (tanpa Nuxt runtime).
 const source = (file) => fs.readFileSync(new URL(file, import.meta.url), 'utf8')
@@ -22,7 +23,7 @@ function loadCartStore({ dev = false, designMock = false, loggedIn = false } = {
   const toasts = []
   let instance
   const context = vm.createContext({
-    ref, computed, watch, mergeLines: undefined,
+    ref, computed, watch, mergeLines: undefined, selectedAddons, priceWithAddons,
     defineStore: (_id, setup) => () => (instance ||= setup()),
     useRuntimeConfig: () => ({ public: { designMock } }),
     useCatalogStore: () => ({ byId: (id) => productsById[id] || null, sellerBySlug: () => null }),
@@ -214,4 +215,15 @@ test('Checkout page (API mode) blocks paying when the iCoin balance is not enoug
   await page.pay()
   assert.equal(calls.checkout.length, 0)
   assert.equal(page.step.value, 'pay')
+})
+
+test('Cart add-on: harga baris dan total menyertakan add-on terpilih, lalu bisa dilepas', async () => {
+  productsById[4] = { id: 4, name: 'Empat', price: 1000, categoryName: 'Software', format: 'ZIP', seller: 'toko-a', addons: [{ id: 'dep', name: 'Deploy', price: 500 }] }
+  const { store } = loadCartStore()
+  await store.add(4, ['dep'])
+  assert.equal(store.selectedTotal.value, 1500)
+  await store.add(4) // tombol kartu produk: pilihan tidak diubah
+  assert.equal(store.selectedTotal.value, 1500)
+  await store.setAddons(4, [])
+  assert.equal(store.selectedTotal.value, 1000)
 })

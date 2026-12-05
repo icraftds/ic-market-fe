@@ -1,5 +1,5 @@
 <script setup>
-defineProps({ lines: { type: Array, required: true } })
+defineProps({ lines: { type: Array, required: true }, notes: { type: Object, default: null } })
 // Kelas literal agar Tailwind dapat memindai.
 const tintClass = {
   '#e6ebf5': 'tw:from-[#e6ebf5]',
@@ -17,7 +17,7 @@ const wallet = useWalletStore()
   <section aria-labelledby="h-items" class="tw:px-[22px] tw:py-5">
     <h2 id="h-items" class="tw:m-0 tw:mb-1.5 tw:font-sans tw:text-[13px] tw:font-bold tw:tracking-[.05em] tw:text-ink-2 tw:uppercase">Produk ({{ lines.length }})</h2>
     <ul class="tw:m-0 tw:list-none tw:p-0">
-      <li v-for="l in lines" :key="l.productId" class="tw:flex tw:items-center tw:gap-3.5 tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:py-3">
+      <li v-for="l in lines" :key="l.productId" class="tw:flex tw:flex-wrap tw:items-center tw:gap-3.5 tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:py-3">
         <img
           v-if="l.product.image || l.product.images?.[0]"
           :src="l.product.image || l.product.images[0]"
@@ -30,7 +30,13 @@ const wallet = useWalletStore()
           <span class="tw:text-[14.5px] tw:leading-[1.4] tw:font-semibold">{{ l.product.name }}</span>
           <span class="tw:text-[12.5px] tw:font-medium tw:text-ink-2">{{ l.seller?.name }} · Lisensi Commercial</span>
         </span>
-        <span class="tw:text-[15px] tw:font-bold tw:whitespace-nowrap">{{ wallet.format(l.product.price) }}</span>
+        <span class="tw:text-[15px] tw:font-bold tw:whitespace-nowrap">{{ wallet.format(l.price) }}</span>
+        <div v-if="l.product.addons?.length" class="tw:flex tw:w-full tw:min-w-0 tw:flex-col tw:gap-2">
+          <CartAddonCards :line="l" />
+          <label v-if="notes && l.addons.length" class="tw:flex tw:flex-col tw:gap-1 tw:text-[12.5px] tw:font-semibold tw:text-ink-2">Catatan untuk seller (mis. nama domain)
+            <textarea v-model="notes[l.productId]" rows="2" maxlength="500" class="tw:box-border tw:w-full tw:rounded-[10px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-2.5 tw:font-sans tw:text-[13px] tw:font-normal tw:text-ink tw:focus:border-brand tw:focus:outline-none" />
+          </label>
+        </div>
       </li>
     </ul>
   </section>

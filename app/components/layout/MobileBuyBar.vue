@@ -8,7 +8,8 @@ import { number } from '~/utils/format'
 const props = defineProps({
   price: { type: [Number, String], default: 0 },
   productId: { type: [Number, String], default: null },
-  buyTo: { type: String, default: '/checkout' }
+  buyTo: { type: String, default: '/checkout' },
+  addonIds: { type: Array, default: undefined }
 })
 const emit = defineEmits(['add', 'buy'])
 const router = useRouter()
@@ -25,7 +26,7 @@ async function add() {
   }
   busy.value = true
   try {
-    const ok = await cart.add(props.productId)
+    const ok = await cart.add(props.productId, props.addonIds)
     if (ok) {
       ui.push({ tone: 'success', title: 'Masuk keranjang', message: 'Produk ditambahkan ke keranjang.' })
       emit('add')
@@ -39,7 +40,7 @@ async function buy() {
   if (busy.value) return
   busy.value = true
   try {
-    const ok = props.productId === null ? true : await cart.add(props.productId)
+    const ok = props.productId === null ? true : await cart.add(props.productId, props.addonIds)
     if (ok) {
       emit('buy')
       await router.push(props.buyTo)

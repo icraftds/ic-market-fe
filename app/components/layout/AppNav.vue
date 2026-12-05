@@ -50,7 +50,6 @@ const linkCls = (l) => {
       <span class="tw:ml-auto tw:flex tw:flex-wrap tw:gap-2 tw:text-[11px] tw:font-semibold">
         <span class="tw:rounded-full tw:bg-[#efefea] tw:px-2.5 tw:py-[5px] tw:text-[#5b5b55]">50+ Produk Digital</span>
         <span class="tw:rounded-full tw:bg-[#efefea] tw:px-2.5 tw:py-[5px] tw:text-[#5b5b55]">Support 30 Hari</span>
-        <span class="tw:rounded-full tw:border tw:border-solid tw:border-[#c4eed6] tw:bg-[#e8f8ee] tw:px-2.5 tw:py-[5px] tw:text-[#15803d]">Akses Instan (Otomatis)</span>
       </span>
     </nav>
   </div>

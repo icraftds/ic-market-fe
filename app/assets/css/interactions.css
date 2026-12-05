@@ -1,0 +1,83 @@
+/*
+ * Animasi hover global (berlaku di semua layout).
+ *  - tombol : transisi warna + sedikit terangkat
+ *  - kartu  : .ui-lift (terangkat, bayangan, border biru) + .ui-zoom (gambar membesar)
+ * Memakai properti `translate`/`scale` agar tidak menimpa `transform` yang sudah ada.
+ */
+
+/* :where = spesifisitas nol, transisi milik komponen tetap menang. */
+:where(button, a, summary, [role="button"]) {
+  transition: color .2s ease, background-color .2s ease, border-color .2s ease,
+    box-shadow .2s ease, opacity .2s ease, filter .2s ease, translate .2s ease, scale .2s ease;
+}
+
+.ui-lift {
+  transition: translate .25s ease, box-shadow .25s ease, border-color .25s ease;
+}
+.ui-zoom { overflow: hidden; }
+.ui-zoom > :is(img, span[role="img"]) { transition: scale .45s ease; }
+
+@media (hover: hover) {
+  /* Tombol berisi gelap -> biru brand. */
+  :is(button, a):not(:disabled, [aria-disabled="true"])[class~="tw:bg-ink"]:hover {
+    background-color: #0f66ea;
+    border-color: #0f66ea;
+    color: #fff;
+  }
+
+  /* Tombol bergaris -> garis & teks biru. */
+  :is(button, a):not(:disabled, [aria-disabled="true"]):is([class~="tw:border-line"], [class~="tw:border-panel-line"]):not(.ui-lift):hover {
+    border-color: #0f66ea;
+    color: #0f66ea;
+  }
+
+  /* Biru/merah dan tombol gaya lama: warna sedikit lebih terang. */
+  :is(button, a):not(:disabled):is([class~="tw:bg-brand"], [class~="tw:bg-seller"], [class~="tw:bg-bad"], .btn, .btn-primary, .flow-cta, .pay-now-btn, .cta-buy):hover {
+    filter: brightness(1.12) saturate(1.1);
+  }
+
+  /* CTA hero. */
+  a.ui-cta-dark:hover { background-color: #0f66ea; }
+  a.ui-cta-light:hover { background-color: #eff6ff; border-color: #0f66ea; color: #0f66ea; }
+  a:is(.ui-cta-dark, .ui-cta-light):hover { translate: 0 -3px; box-shadow: 0 8px 20px rgba(15, 102, 234, .25); }
+
+  /* Terangkat: hanya elemen yang tampak seperti tombol (bukan tautan teks, tab, atau backdrop). */
+  :is(button, a):not(:disabled, [aria-disabled="true"], .ui-lift, [class*="translate"]):is(
+    [class~="tw:bg-ink"], [class~="tw:bg-brand"], [class~="tw:bg-seller"], [class~="tw:bg-bad"], [class~="tw:bg-hero"],
+    [class~="tw:border-line"], [class~="tw:border-panel-line"], [class~="tw:rounded-field"],
+    .btn, .btn-primary, .btn-icon, .flow-cta, .pay-now-btn, .cta-buy, .cta-preview-link, .hero-btn-primary, .hero-btn-secondary
+  ):hover {
+    translate: 0 -2px;
+    box-shadow: 0 6px 16px rgba(15, 23, 42, .14);
+  }
+
+  .ui-lift:hover {
+    translate: 0 -4px;
+    border-color: #0f66ea;
+    box-shadow: 0 14px 32px rgba(15, 23, 42, .14);
+  }
+  .ui-lift:hover .ui-zoom > :is(img, span[role="img"]) { scale: 1.06; }
+}
+
+:is(button, a):not(:disabled):active { scale: .98; }
+
+/* Tanpa gerak: .ui-still (mis. "Cari"), dan isi baris yang bisa digeser (thumbnail galeri, chip, tab)
+   karena kontainer overflow memotong elemen yang terangkat. */
+:is(button, a).ui-still:is(:hover, :active),
+:is([class*="tw:overflow-x-auto"], [class*="tw:overflow-auto"]) :is(button, a):not(.ui-lift):is(:hover, :active) {
+  translate: none !important;
+  scale: none !important;
+  box-shadow: none !important;
+  filter: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a, summary, [role="button"], .ui-lift, .ui-zoom > *) {
+    transition-property: color, background-color, border-color, opacity !important;
+  }
+  :is(button, a, .ui-lift, .ui-zoom > *):is(:hover, :active),
+  .ui-lift:hover .ui-zoom > * {
+    translate: none !important;
+    scale: none !important;
+  }
+}

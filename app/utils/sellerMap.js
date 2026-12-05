@@ -1,3 +1,4 @@
+import { parseAddons } from './addons.js'
 // Murni (tanpa dependensi Nuxt). Memetakan respons backend Seller Center (SellerSalesService, SellerFinanceController,
 // SellerReview/Voucher/SettingsController, ProductController, ProductPreviewController) ke bentuk yang dipakai komponen
 // (lihat app/mocks/seller.js) dan sebaliknya (form -> body request). Sumber kebenaran: kode backend, bukan dokumen.
@@ -108,7 +109,7 @@ export function mapOrder(o) {
     out.commissionRate = num(x.commission_rate)
     out.financialStatus = str(x.financial_status)
     out.cancelReason = x.cancel_reason || ''
-    out.items = arr(x.items).map((i) => ({ id: num(i.id), productId: num(i.product_id), name: str(i.name), category: str(i.category), price: num(i.price), quantity: num(i.quantity) || 1, img: i.img || null, isFree: !!i.is_free }))
+    out.items = arr(x.items).map((i) => ({ id: num(i.id), productId: num(i.product_id), name: str(i.name), category: str(i.category), price: num(i.price), quantity: num(i.quantity) || 1, img: i.img || null, addons: parseAddons(i.addons), addonNote: str(i.addon_note), isFree: !!i.is_free }))
   }
   return out
 }
@@ -396,6 +397,7 @@ export function mapProduct(p, index = 0) {
     images: arr(x.images).map(imageUrl).filter(Boolean),
     previewGif: str(spec.preview_gif),
     digitalFiles: arr(x.digital_files),
+    addons: parseAddons(x.addons),
     fileSummary: x.file_summary && typeof x.file_summary === 'object' ? x.file_summary : null,
     updatedAt: x.updated_at || null
   }
@@ -450,6 +452,16 @@ export function productToBody(form, status, { create = false } = {}) {
     seo_title: str(f.seoTitle).trim() || null,
     seo_description: str(f.seoDescription).trim() || null
   }
+  // Baris tanpa nama dibuang; id kosong dibuatkan server.
+  if (Array.isArray(f.addons)) {
+    body.addons = f.addons.filter((a) => str(a.name).trim()).map((a) => ({
+      ...(a.id ? { id: a.id } : {}),
+      type: a.type,
+      name: str(a.name).trim(),
+      description: str(a.description).trim(),
+      price: Math.max(0, Math.trunc(num(String(a.price ?? '').replace(/\D/g, ''))))
+    }))
+  }
   if (Array.isArray(f.images)) body.images = f.images
   // Saat edit, jangan kirim digital_files: [] bila seller tidak mengganti file (daftar produk menyembunyikan path asli digital_files).
   if (Array.isArray(f.digitalFiles) && (create || f.digitalFiles.length > 0)) body.digital_files = f.digitalFiles
@@ -462,6 +474,7 @@ export function productToForm(p, base = {}) {
   return {
     ...base,
     id: p.id, name: p.name, category: p.category, price: String(p.price), status: p.status, slug: p.slug,
+    addons: (p.addons || []).map((a) => ({ ...a, price: String(a.price) })),
     license: p.license, summary: p.summary, description: p.description, tags: [...p.tags], tagDraft: '',
     features: [...p.features], tech: p.technology, pack: p.packageContents, requirements: p.requirements, support: p.support,
     gallery: p.images.length, images: [...p.images], previewGif: p.previewGif || '', pendingPreviewGif: null, file, digitalFiles: [...p.digitalFiles], version: p.version,

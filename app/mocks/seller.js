@@ -62,7 +62,8 @@ export const orderStats = [
 
 // tone: ok | warn | bad | muted (dipetakan komponen ke chip warna papan)
 export const orders = [
-  { no: 'ICM-24817', buyer: 'Rina S.', product: 'Web Sprint', total: 79000, status: 'Dibayar', tone: 'ok', date: '26 Nov' },
+  { no: 'ICM-24817', buyer: 'Rina S.', product: 'Web Sprint', total: 119000, status: 'Dibayar', tone: 'ok', date: '26 Nov',
+    items: [{ id: 1, name: 'Web Sprint', addonNote: 'Domain: tokosaya.com', addons: [{ id: 'deploy', name: 'Jasa deploy', price: 25000 }, { id: 'domain', name: 'Setup custom domain', price: 15000 }] }] },
   { no: 'ICM-24809', buyer: 'Bagas P.', product: 'Nasi & Cerita, Web Sprint', total: 168000, status: 'Minta bantuan', tone: 'warn', date: '26 Nov' },
   { no: 'ICM-24790', buyer: 'Dewi A.', product: 'Lembar Bookshop', total: 59000, status: 'Dibayar', tone: 'ok', date: '25 Nov' },
   { no: 'ICM-24766', buyer: 'Yoga M.', product: 'Pinjam Studio', total: 99000, status: 'Refund diajukan', tone: 'bad', date: '24 Nov' },
@@ -207,7 +208,8 @@ export const formSections = [
   { id: 'galeri', n: '03', t: 'Galeri' },
   { id: 'file', n: '04', t: 'File' },
   { id: 'preview', n: '05', t: 'Live preview' },
-  { id: 'seo', n: '06', t: 'Link & SEO' }
+  { id: 'seo', n: '06', t: 'Link & SEO' },
+  { id: 'addon', n: '07', t: 'Add-on' }
 ]
 export const previewProfiles = [
   { id: 'static', t: 'HTML statis', d: 'Template HTML/CSS/JS tanpa build', cost: 'Instan, tanpa server', free: true },
@@ -229,6 +231,10 @@ export const emptyForm = () => ({
   features: ['12 soal pilihan ganda HTML, CSS, dan DOM', 'Skor otomatis 0–100'],
   tech: '', pack: '', requirements: '', support: '30 hari',
   gallery: 2,
+  addons: [
+    { id: 'deploy', type: 'deploy', name: 'Jasa deploy', description: 'Aplikasi dipasang online oleh seller', price: '25000' },
+    { id: 'domain', type: 'domain', name: 'Setup custom domain', description: 'Domain milik Anda diarahkan ke aplikasi', price: '15000' }
+  ],
   file: { name: 'web-sprint-v1.1.zip', meta: '4,2 MB · dipindai, aman' },
   version: '1.1', changelog: '', notifyBuyers: true,
   previewEnabled: true, profile: 'node-server', previewSameAsFile: true,

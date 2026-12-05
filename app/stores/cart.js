@@ -6,6 +6,7 @@ import { useAuthStore } from '~/stores/auth'
 import { useUiStore } from '~/stores/ui'
 import { mergeLines, itemsToPush, parseStored } from '~/utils/cartMerge.js'
 import { isMockMode } from '~/utils/authRouting'
+import { selectedAddons, priceWithAddons } from '~/utils/addons.js'
 import * as cartApi from '~/services/cart.js'
 
 export const CART_STORAGE_KEY = 'icmarket-cart-v2'
@@ -13,7 +14,7 @@ export const CART_STORAGE_KEY = 'icmarket-cart-v2'
 /** Salinan ringan produk untuk baris keranjang (tanpa deskripsi panjang) supaya keranjang tamu tampil tanpa API. */
 const pickSnap = (p) => ({
   id: p.id, slug: p.slug, name: p.name, price: p.price, categoryName: p.categoryName, format: p.format,
-  seller: p.seller, sellerName: p.sellerName, tint: p.tint, image: p.image, images: Array.isArray(p.images) ? p.images.slice(0, 1) : []
+  seller: p.seller, sellerName: p.sellerName, tint: p.tint, image: p.image, images: Array.isArray(p.images) ? p.images.slice(0, 1) : [], addons: p.addons || []
 })
 
 const readGuest = () => {
@@ -22,7 +23,7 @@ const readGuest = () => {
 const writeGuest = (items) => {
   try {
     if (!items.length) localStorage.removeItem(CART_STORAGE_KEY)
-    else localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items.map((i) => ({ productId: i.productId, selected: i.selected, ...(i.snap ? { snap: i.snap } : {}) }))))
+    else localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(items.map((i) => ({ productId: i.productId, selected: i.selected, ...(i.addonIds?.length ? { addonIds: i.addonIds } : {}), ...(i.snap ? { snap: i.snap } : {}) }))))
   } catch { /* penyimpanan diblokir: abaikan */ }
 }
 
@@ -32,7 +33,7 @@ export const useCartStore = defineStore('cart', () => {
 
   // Mode mock: isi awal mengikuti papan V2Cart. Mode API: kosong, diisi hydrate()/server.
   const items = ref(mock
-    ? [{ productId: 2, selected: true }, { productId: 5, selected: true }, { productId: 1, selected: false }]
+    ? [{ productId: 2, selected: true, addonIds: ['deploy', 'domain'] }, { productId: 5, selected: true }, { productId: 1, selected: false }]
     : [])
   const serverProducts = ref({}) // productId -> produk (dari GET /cart), dipakai bila tak ada di katalog mock
   const syncing = ref(false)
@@ -49,6 +50,8 @@ export const useCartStore = defineStore('cart', () => {
         return {
           productId: it.productId,
           selected: it.selected,
+          addons: selectedAddons(product, it.addonIds),
+          price: priceWithAddons(product, it.addonIds),
           product: { ...product, tint: cartTintById[product.id] || product.tint },
           label: product.categoryName + ' · ' + product.format,
           seller: catalog.sellerBySlug(product.seller) || { slug: product.seller, name: product.sellerName }
@@ -60,7 +63,7 @@ export const useCartStore = defineStore('cart', () => {
   // Login + daftar belum dimuat: pakai jumlah dari /user. Selain itu panjang daftar lokal.
   const count = computed(() => (!mock && loggedIn() && !loaded.value ? serverCount.value : items.value.length))
   const selectedCount = computed(() => items.value.filter((i) => i.selected).length)
-  const selectedTotal = computed(() => lines.value.reduce((a, l) => a + (l.selected ? l.product.price : 0), 0))
+  const selectedTotal = computed(() => lines.value.reduce((a, l) => a + (l.selected ? l.price : 0), 0))
   const allSelected = computed(() => items.value.length > 0 && items.value.every((i) => i.selected))
 
   const has = (productId) => items.value.some((i) => i.productId === Number(productId))
@@ -93,7 +96,7 @@ export const useCartStore = defineStore('cart', () => {
     syncing.value = true
     try {
       // Kirim item tamu; /cart/merge mengembalikan keranjang terbaru, jadi tidak perlu GET /cart.
-      const res = await cartApi.mergeCart(guest.map((i) => i.productId))
+      const res = await cartApi.mergeCart(guest)
       if (res.skipped?.length) useUiStore().push({ tone: 'warn', message: `${res.skipped.length} produk tidak bisa dimasukkan ke keranjang.` })
       applyServer(res.cart || [], guest)
       items.value = items.value.filter((i) => i.cartId)
@@ -157,18 +160,33 @@ export const useCartStore = defineStore('cart', () => {
     }
   }
 
-  async function add(productId) {
+  const addonIdsOf = (productId) => items.value.find((i) => i.productId === Number(productId))?.addonIds || []
+
+  /** Ganti pilihan add-on baris yang sudah ada di keranjang. */
+  async function setAddons(productId, addonIds) {
     const id = Number(productId)
-    if (has(id)) return true // produk digital: satu per keranjang
+    if (useServer() && !items.value.find((i) => i.productId === id)?.cartId) await ensureLoaded(true)
+    const cartId = items.value.find((i) => i.productId === id)?.cartId
+    return run(
+      () => { const it = items.value.find((i) => i.productId === id); if (it) it.addonIds = [...addonIds] },
+      async () => { if (cartId) await cartApi.setCartAddons(cartId, addonIds) },
+      'Gagal mengubah add-on.'
+    )
+  }
+
+  /** addonIds tidak diisi (tombol di kartu produk) = jangan ubah pilihan yang ada. */
+  async function add(productId, addonIds) {
+    const id = Number(productId)
+    if (has(id)) return addonIds ? setAddons(id, addonIds) : true // produk digital: satu per keranjang
     const p = useCatalogStore().byId(id)
     const snap = p ? pickSnap(p) : undefined
     return run(
       () => {
-        items.value.push({ productId: id, selected: true, ...(snap ? { snap } : {}) })
+        items.value.push({ productId: id, selected: true, ...(addonIds?.length ? { addonIds: [...addonIds] } : {}), ...(snap ? { snap } : {}) })
         if (useServer() && !loaded.value) serverCount.value += 1
       },
       async () => {
-        const row = await cartApi.addToCart(id, 1)
+        const row = await cartApi.addToCart(id, 1, addonIds || [])
         const it = items.value.find((i) => i.productId === id)
         if (it && row?.id) it.cartId = Number(row.id) // id baris keranjang dari respons POST; tanpa GET /cart
       },
@@ -223,5 +241,5 @@ export const useCartStore = defineStore('cart', () => {
     })
   }
 
-  return { items, lines, count, serverCount, loaded, ensureLoaded, setServerCount, refreshCount, selectedCount, selectedTotal, allSelected, syncing, has, hydrate, syncAfterLogin, add, remove, toggle, toggleAll, removeSelected, dropSelected, reload, clear }
+  return { items, lines, count, serverCount, loaded, ensureLoaded, setServerCount, refreshCount, selectedCount, selectedTotal, allSelected, syncing, has, addonIdsOf, setAddons, hydrate, syncAfterLogin, add, remove, toggle, toggleAll, removeSelected, dropSelected, reload, clear }
 })

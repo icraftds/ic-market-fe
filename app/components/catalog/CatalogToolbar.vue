@@ -29,14 +29,8 @@ const options = [
         @click="emit('remove', c.key)"
       ><Icon name="material-symbols:close" class="tw:size-[14px] tw:shrink-0" aria-hidden="true" /></button></span>
     </div>
-    <label class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted">Urutkan
-      <select
-        :value="sort"
-        class="tw:min-h-10 tw:rounded-lg tw:border tw:border-solid tw:border-line tw:bg-surface tw:px-3 tw:py-[9px] tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
-        @change="emit('update:sort', $event.target.value)"
-      >
-        <option v-for="o in options" :key="o.value" :value="o.value">{{ o.label }}</option>
-      </select>
-    </label>
+    <div class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted">Urutkan
+        <UiSelect :model-value="sort" @update:model-value="emit('update:sort', $event)" :options="options" aria-label="Urutkan" width="180px" />
+      </div>
   </div>
 </template>

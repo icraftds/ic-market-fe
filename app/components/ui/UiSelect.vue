@@ -133,7 +133,7 @@ const rootAttrs = computed(() => (props.width ? { style: { width: props.width, f
       :aria-controls="`${uid}-list`"
       :aria-label="ariaLabel || undefined"
       :disabled="disabled"
-      class="tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2.5 tw:rounded-field tw:border tw:bg-white tw:text-left tw:font-medium tw:text-ink tw:transition tw:hover:border-slate-400 tw:focus-visible:border-brand tw:focus-visible:ring-4 tw:focus-visible:ring-brand/15 tw:focus-visible:outline-none tw:disabled:cursor-not-allowed tw:disabled:bg-slate-100 tw:disabled:text-slate-400"
+      class="ui-still tw:m-0 tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2.5 tw:rounded-field tw:border tw:bg-white tw:text-left tw:font-medium tw:text-ink tw:transition tw:hover:border-slate-400 tw:focus-visible:border-brand tw:focus-visible:ring-4 tw:focus-visible:ring-brand/15 tw:focus-visible:outline-none tw:disabled:cursor-not-allowed tw:disabled:bg-slate-100 tw:disabled:text-slate-400"
       :class="[
         size === 'sm' ? 'tw:min-h-9 tw:px-2.5 tw:py-1.5 tw:text-[13px]' : 'tw:min-h-11 tw:px-3 tw:py-2.5 tw:text-sm',
         open ? 'tw:border-brand tw:ring-4 tw:ring-brand/15' : 'tw:border-line'

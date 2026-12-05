@@ -111,6 +111,15 @@ const th = 'tw:px-2 tw:py-3'
           <div v-for="i in full.items" :key="i.id" class="tw:flex tw:justify-between tw:gap-4"><dt class="tw:text-panel-ink">{{ i.name }} × {{ i.quantity }}</dt><dd class="tw:m-0 tw:font-semibold">{{ i.isFree ? 'Gratis' : seller.rupiah(i.price) }}</dd></div>
         </template>
       </template>
+      <template v-for="i in view.items || []" :key="`addon-${i.id}`">
+        <div v-if="i.addons?.length" class="tw:rounded-[10px] tw:bg-[#eef4ff] tw:p-3">
+          <dt class="tw:font-bold">Add-on yang harus dikerjakan · {{ i.name }}</dt>
+          <dd class="tw:m-0 tw:mt-1">
+            <div v-for="a in i.addons" :key="a.id">+ {{ a.name }} ({{ seller.rupiah(a.price) }})</div>
+            <div v-if="i.addonNote" class="tw:mt-1 tw:whitespace-pre-line">Catatan pembeli: {{ i.addonNote }}</div>
+          </dd>
+        </div>
+      </template>
     </dl>
     <template #footer>
       <UiButton variant="outline" icon="material-symbols:close" @click="open = false">Tutup</UiButton>

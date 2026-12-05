@@ -370,6 +370,8 @@ const submitReview = async () => {
                 <div class="order-item-info">
                   <strong>{{ item.name }}</strong>
                   <small>{{ item.category }}</small>
+                  <small v-for="a in item.addons || []" :key="a.id">+ {{ a.name }}</small>
+                  <small v-if="item.addon_note">Catatan: {{ item.addon_note }}</small>
                 </div>
                 <span v-if="item.isFree">Gratis</span><span v-else v-html="formatCurrency(item.price * (item.quantity || 1))"></span>
                 <button

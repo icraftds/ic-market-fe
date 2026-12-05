@@ -3,13 +3,15 @@
  * ProductBuyBox: kotak beli (papan V2Product). Satu-satunya <h1> halaman.
  * Ponsel (< lg): kartu datar, harga + tombol beli diganti layout/MobileBuyBar (V2Mobile #3).
  */
+import { priceWithAddons } from '~/utils/addons'
 import { number } from '~/utils/format'
 
 const props = defineProps({
   product: { type: Object, required: true },
-  seller: { type: Object, default: null }
+  seller: { type: Object, default: null },
+  addonIds: { type: Array, default: () => [] }
 })
-const emit = defineEmits(['try'])
+const emit = defineEmits(['try', 'update:addonIds'])
 const router = useRouter()
 const cart = useCartStore()
 const ui = useUiStore()
@@ -23,18 +25,22 @@ const techChips = computed(() => {
     return t === 'JS' ? 'JavaScript' : t
   }).filter(Boolean)
 })
-const free = computed(() => Number(props.product.price) === 0)
+const total = computed(() => priceWithAddons(props.product, props.addonIds))
+const free = computed(() => total.value === 0)
+// Tanpa add-on di produk: jangan kirim apa pun.
+const picked = () => (props.product.addons?.length ? [...props.addonIds] : undefined)
+const unchanged = () => [...cart.addonIdsOf(props.product.id)].sort().join() === [...props.addonIds].sort().join()
 
 async function addToCart() {
   if (busy.value) return
   const p = props.product
-  if (cart.has(p.id)) {
+  if (cart.has(p.id) && unchanged()) {
     ui.push({ tone: 'info', title: 'Sudah di keranjang', message: p.name })
     return
   }
   busy.value = true
   try {
-    const ok = await cart.add(p.id)
+    const ok = await cart.add(p.id, picked())
     if (ok) ui.push({ tone: 'success', title: 'Ditambahkan ke keranjang', message: p.name })
   } finally {
     busy.value = false
@@ -44,7 +50,7 @@ async function buyNow() {
   if (busy.value) return
   busy.value = true
   try {
-    const ok = await cart.add(props.product.id)
+    const ok = await cart.add(props.product.id, picked())
     if (ok) await router.push('/checkout')
   } finally {
     busy.value = false
@@ -74,10 +80,12 @@ const focus = 'tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visi
       </template>
       <template v-else>
         <img src="/icoinz.svg" alt="" aria-hidden="true" class="tw:size-8 tw:shrink-0">
-        <span class="tw:font-display tw:text-[34px] tw:leading-none tw:font-extrabold tw:tracking-[-0.02em]">{{ number(product.price) }}</span>
+        <span class="tw:font-display tw:text-[34px] tw:leading-none tw:font-extrabold tw:tracking-[-0.02em]">{{ number(total) }}</span>
         <span class="tw:ml-0.5 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted">iCoin</span>
       </template>
     </div>
+
+    <ProductAddons v-if="product.addons?.length" :addons="product.addons" :model-value="addonIds" @update:model-value="emit('update:addonIds', $event)" />
 
     <div class="tw:mt-5 tw:flex tw:flex-col tw:gap-2.5 tw:max-lg:mt-3">
       <button

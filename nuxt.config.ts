@@ -13,7 +13,8 @@ export default defineNuxtConfig({
     '~/assets/css/style.css',
     '~/assets/css/flow.css',
     '~/assets/css/tailwind.css',
-    '~/assets/css/ui-editor.css'
+    '~/assets/css/ui-editor.css',
+    '~/assets/css/interactions.css'
   ],
 
   vite: {

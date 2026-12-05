@@ -195,3 +195,9 @@ test('preview & unggah', () => {
   assert.equal(digitalFileView(['digital-files/a.zip']).name, 'a.zip')
   assert.equal(sizeText(1536), '2 KB')
 })
+
+test('productToBody: add-on tanpa nama dibuang, harga jadi integer, id kosong tidak dikirim', () => {
+  const body = productToBody({ name: 'X', price: '1', addons: [{ id: '', type: 'deploy', name: 'Deploy', description: '', price: 'Rp 25.000' }, { type: 'other', name: ' ', price: '1' }] }, 'draf')
+  assert.deepEqual(body.addons, [{ type: 'deploy', name: 'Deploy', description: '', price: 25000 }])
+})
+

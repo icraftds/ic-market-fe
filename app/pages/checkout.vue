@@ -18,6 +18,9 @@ const pendingOrderId = ref('')
 onMounted(() => { if (!wallet.isMock) wallet.syncBalance() })
 const voucher = ref(false)
 const paid = ref([])
+const notes = ref({}) // productId -> catatan add-on
+// Field add-on hanya dikirim untuk baris yang memakainya.
+const orderItem = (l) => ({ productId: l.productId, ...(l.addons?.length ? { addonIds: l.addons.map((a) => a.id) } : {}) })
 
 const lines = computed(() => cart.lines.filter(l => l.selected))
 const total = computed(() => cart.selectedTotal)
@@ -31,7 +34,7 @@ async function applyVoucher(code) {
   voucherBusy.value = true
   voucherError.value = ''
   try {
-    const v = await validateVoucher({ code, subtotal: total.value, items: lines.value.map((l) => ({ productId: l.productId })) })
+    const v = await validateVoucher({ code, subtotal: total.value, items: lines.value.map(orderItem) })
     voucherCode.value = v.code || code
     voucherDiscount.value = Math.max(0, Math.trunc(Number(v.discount) || 0))
   } catch (e) {
@@ -66,7 +69,7 @@ async function pay() {
   const picked = lines.value
   let created = false
   try {
-    const order = await checkoutOrder({ items: picked.map((l) => ({ productId: l.productId })), paymentMethod: 'icmarket_coins', ...(voucherCode.value ? { voucherCode: voucherCode.value } : {}) })
+    const order = await checkoutOrder({ items: picked.map((l) => ({ ...orderItem(l), ...(l.addons?.length && notes.value[l.productId] ? { addonNote: notes.value[l.productId] } : {}) })), paymentMethod: 'icmarket_coins', ...(voucherCode.value ? { voucherCode: voucherCode.value } : {}) })
     created = true
     pendingOrderId.value = order?.transaction_id || ''
     if (order?.status !== 'completed') await payOrder(order.transaction_id) // produk gratis langsung completed
@@ -100,7 +103,7 @@ function reset() {
         <NuxtLink to="/cart" class="tw:inline-flex tw:min-h-9 tw:items-center tw:gap-1.5 tw:text-[13.5px] tw:font-semibold tw:text-ink-2 tw:no-underline tw:hover:text-brand"><Icon name="material-symbols:arrow-back" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Kembali ke keranjang</NuxtLink>
         <h1 class="tw:m-0 tw:mt-1.5 tw:mb-5 tw:font-display tw:text-[32px] tw:font-extrabold tw:tracking-[-.02em]">Checkout</h1>
         <div class="tw:overflow-hidden tw:rounded-[20px] tw:border tw:border-solid tw:border-line tw:bg-surface">
-          <CheckoutItems :lines="lines" />
+          <CheckoutItems :lines="lines" :notes="notes" />
           <CheckoutPayMethod :balance="wallet.format()" :remain="wallet.format(wallet.balance - payable)" :unknown="!wallet.isMock && wallet.balance === null" />
           <CheckoutVoucher v-if="wallet.isMock" :applied="voucher" :cashback="wallet.format(cashback)" @toggle="voucher = !voucher" />
           <CheckoutVoucherApi

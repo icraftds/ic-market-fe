@@ -29,7 +29,7 @@ const emptyOrderStats = () => [
 /** Form kosong mode API: tanpa isian contoh papan. */
 const apiEmptyForm = () => ({
   ...m.emptyForm(),
-  tags: [], features: [], tech: '', gallery: 0, images: [], previewGif: '', pendingPreviewGif: null, digitalFiles: [], file: null, version: '1.0', slug: '', profile: 'static',
+  tags: [], features: [], addons: [], tech: '', gallery: 0, images: [], previewGif: '', pendingPreviewGif: null, digitalFiles: [], file: null, version: '1.0', slug: '', profile: 'static',
   previewEnabled: false, hasDocs: false, seoTitle: '', seoDescription: '', status: 'draf'
 })
 

@@ -95,6 +95,14 @@ export const products = raw.map((p, i) => ({
   perks: ['Akses instan setelah pembayaran', 'Source code lengkap + panduan', 'Lisensi komersial', 'Dukungan seller 30 hari'],
   details: defaultDetails(p),
   relatedIds: null,
+  // Contoh add-on untuk mode desain.
+  addons: p.price > 0
+    ? [
+        { id: 'deploy', type: 'deploy', name: 'Jasa deploy', description: 'Aplikasi dipasang online oleh seller', price: 25000 },
+        { id: 'hosting', type: 'hosting', name: 'Hosting 1 tahun', description: '', price: 60000 },
+        { id: 'domain', type: 'domain', name: 'Setup custom domain', description: 'Domain milik Anda diarahkan ke aplikasi', price: 15000 }
+      ]
+    : [],
   ...p
 }))
 

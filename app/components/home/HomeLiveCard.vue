@@ -18,8 +18,8 @@ const focusRing = 'tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-
 </script>
 
 <template>
-  <article class="tw:relative tw:flex tw:flex-col tw:overflow-hidden tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:font-sans tw:text-ink">
-    <NuxtLink :to="href" tabindex="-1" class="tw:relative tw:block tw:text-ink tw:no-underline">
+  <article class="ui-lift tw:relative tw:flex tw:flex-col tw:overflow-hidden tw:rounded-[14px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:font-sans tw:text-ink">
+    <NuxtLink :to="href" tabindex="-1" class="ui-zoom tw:relative tw:block tw:text-ink tw:no-underline">
       <img v-if="product.image" :src="product.image" :alt="product.name" loading="lazy" decoding="async" class="tw:block tw:aspect-[4/3] tw:w-full tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:object-cover">
       <span v-else role="img" :aria-label="product.name" class="tw:block tw:aspect-[4/3] tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:bg-linear-135 tw:to-[#f7f7f5]" :class="from" />
       <span class="tw:absolute tw:top-2.5 tw:left-2.5 tw:flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-ink tw:px-[9px] tw:py-[5px] tw:font-sans tw:text-[11px] tw:font-semibold tw:text-white"><span aria-hidden="true" class="tw:size-1.5 tw:rounded-full tw:bg-[#22c55e]" />Live Preview</span>

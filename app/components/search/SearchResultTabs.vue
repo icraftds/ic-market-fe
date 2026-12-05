@@ -23,13 +23,8 @@ const off = 'tw:border-b-transparent tw:font-medium tw:text-ink-2'
         Toko <span class="tw:font-mono tw:text-[11px] tw:font-medium tw:text-ink-2">{{ storeCount }}</span>
       </button>
     </div>
-    <label class="tw:mb-2 tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-ink-2">Urutkan
-      <select :value="sort" class="tw:m-0 tw:min-h-10 tw:rounded-lg tw:border tw:border-solid tw:border-line tw:bg-surface tw:px-3 tw:py-[9px] tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink" @change="$emit('update:sort', $event.target.value)">
-        <option value="relevance">Paling relevan</option>
-        <option value="newest">Terbaru</option>
-        <option value="price-asc">Harga terendah</option>
-        <option value="price-desc">Harga tertinggi</option>
-      </select>
-    </label>
+    <div class="tw:mb-2 tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-ink-2">Urutkan
+        <UiSelect :model-value="sort" @update:model-value="$emit('update:sort', $event)" :options="[{ value: 'relevance', label: 'Paling relevan' }, { value: 'newest', label: 'Terbaru' }, { value: 'price-asc', label: 'Harga terendah' }, { value: 'price-desc', label: 'Harga tertinggi' }]" aria-label="Urutkan" width="180px" />
+      </div>
   </div>
 </template>

@@ -13,7 +13,11 @@ export async function checkout({ items, paymentMethod, voucherCode } = {}) {
   return api('orders/checkout', {
     method: 'POST', auth: 'required',
     body: {
-      items: (items || []).map((i) => ({ product_id: Number(i.productId ?? i.product_id), quantity: Number(i.quantity || 1) })),
+      items: (items || []).map((i) => ({
+        product_id: Number(i.productId ?? i.product_id),
+        quantity: Number(i.quantity || 1),
+        ...(i.addonIds?.length ? { addon_ids: i.addonIds, ...(i.addonNote?.trim() ? { addon_note: i.addonNote.trim() } : {}) } : {})
+      })),
       payment_method: paymentMethod,
       ...(voucherCode ? { voucher_code: voucherCode } : {})
     }
@@ -38,7 +42,7 @@ export async function validateVoucher({ code, subtotal, items } = {}) {
     body: {
       code: String(code || '').trim(),
       subtotal: Math.max(0, Math.trunc(Number(subtotal) || 0)),
-      items: (items || []).map((i) => ({ product_id: Number(i.productId ?? i.product_id), quantity: Number(i.quantity || 1) }))
+      items: (items || []).map((i) => ({ product_id: Number(i.productId ?? i.product_id), quantity: Number(i.quantity || 1), ...(i.addonIds?.length ? { addon_ids: i.addonIds } : {}) }))
     }
   })
 }

@@ -37,7 +37,7 @@ const loadError = computed(() => (!hosting.isMock && !hosting.plans.length ? hos
       <article
         v-for="p in hosting.plans"
         :key="p.id"
-        class="tw:flex tw:flex-col tw:gap-2.5 tw:rounded-[22px] tw:bg-surface tw:p-[26px] tw:text-ink"
+        class="ui-lift tw:flex tw:flex-col tw:gap-2.5 tw:rounded-[22px] tw:bg-surface tw:p-[26px] tw:text-ink"
         :class="p.popular ? 'tw:border-2 tw:border-solid tw:border-ok tw:shadow-[0_12px_40px_rgba(22,163,74,.14)]' : 'tw:border tw:border-solid tw:border-line'"
       >
         <div class="tw:flex tw:min-h-[26px] tw:items-center tw:justify-between tw:gap-2">

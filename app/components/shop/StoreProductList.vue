@@ -27,13 +27,9 @@ defineEmits(['sort', 'page', 'retry'])
           :class="c.slug === active ? 'tw:border-ink tw:bg-ink tw:font-semibold tw:text-white' : 'tw:border-line tw:bg-surface tw:font-medium tw:text-ink tw:hover:border-ink'"
         >{{ c.name }} <span class="tw:font-mono tw:text-[11px]" :class="c.slug === active ? 'tw:font-semibold tw:text-[#d4d4cf]' : 'tw:font-medium tw:text-muted'">{{ c.count }}</span></NuxtLink>
       </nav>
-      <label class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted">Urutkan
-        <select :value="sort" class="tw:m-0 tw:min-h-10 tw:cursor-pointer tw:rounded-lg tw:border tw:border-solid tw:border-line tw:bg-surface tw:px-3 tw:py-[9px] tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none" @change="$emit('sort', $event.target.value)">
-          <option value="terbaru">Terbaru</option>
-          <option value="termurah">Harga terendah</option>
-          <option value="termahal">Harga tertinggi</option>
-        </select>
-      </label>
+      <div class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-muted">Urutkan
+        <UiSelect :model-value="sort" @update:model-value="$emit('sort', $event)" :options="[{ value: 'terbaru', label: 'Terbaru' }, { value: 'termurah', label: 'Harga terendah' }, { value: 'termahal', label: 'Harga tertinggi' }]" aria-label="Urutkan" width="180px" />
+      </div>
     </div>
 
     <div v-if="loading && !products.length" class="tw:grid tw:grid-cols-[repeat(auto-fill,minmax(250px,1fr))] tw:gap-4 tw:max-sm:grid-cols-2 tw:max-sm:gap-3" aria-busy="true">

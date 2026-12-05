@@ -84,7 +84,7 @@ const hit = "tw:relative tw:after:absolute tw:after:-inset-2.5 tw:after:content-
         placeholder="Cari template, UI kit…"
         class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:px-3 tw:py-[11px] tw:font-sans tw:text-[13.5px] tw:font-medium tw:text-ink tw:outline-none tw:placeholder:text-muted"
       >
-      <button type="submit" class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:border-0 tw:bg-brand tw:px-3.5 tw:font-sans tw:text-[12.5px] tw:font-bold tw:text-white tw:gap-1.5 tw:focus-visible:ring-2 tw:focus-visible:ring-inset tw:focus-visible:ring-white tw:focus-visible:outline-none"><Icon name="material-symbols:search" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Cari</button>
+      <button type="submit" class="ui-still tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:border-0 tw:bg-brand tw:px-3.5 tw:font-sans tw:text-[12.5px] tw:font-bold tw:text-white tw:gap-1.5 tw:focus-visible:ring-2 tw:focus-visible:ring-inset tw:focus-visible:ring-white tw:focus-visible:outline-none"><Icon name="material-symbols:search" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Cari</button>
     </form>
 
     <nav aria-label="Navigasi utama" class="tw:flex tw:gap-1.5 tw:overflow-x-auto tw:font-sans tw:text-[12.5px] tw:font-semibold tw:whitespace-nowrap tw:[scrollbar-width:none] tw:[&::-webkit-scrollbar]:hidden">
