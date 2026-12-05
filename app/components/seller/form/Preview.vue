@@ -33,10 +33,6 @@ function onReject() {
         >
           <span class="tw:font-sans tw:text-[14px] tw:font-bold tw:text-hero">{{ p.t }}</span>
           <span class="tw:font-sans tw:text-[12px] tw:leading-[1.45] tw:text-panel-ink">{{ p.d }}</span>
-          <span
-            class="tw:rounded-full tw:px-2 tw:py-[3px] tw:font-sans tw:text-[11.5px] tw:font-semibold"
-            :class="p.free ? 'tw:bg-[#dcfce7] tw:text-[#166534]' : 'tw:bg-[#fef3c7] tw:text-[#92400e]'"
-          >{{ p.cost }}</span>
         </button>
       </div>
     </fieldset>

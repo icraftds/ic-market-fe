@@ -14,7 +14,7 @@ const toggle = (id) => cart.setAddons(props.line.productId, has(id) ? picked.val
   <div class="tw:flex tw:w-full tw:min-w-0 tw:flex-col tw:gap-2">
     <span class="tw:font-sans tw:text-[12.5px] tw:font-bold tw:text-ink">Tambahan untuk produk ini</span>
     <!-- Slider: geser ke samping untuk melihat add-on lain. -->
-    <div role="group" :aria-label="`Add-on untuk ${line.product.name}`" class="tw:flex tw:snap-x tw:gap-2.5 tw:overflow-x-auto tw:p-0.5 tw:pb-2">
+    <div role="group" :aria-label="`Add-on untuk ${line.product.name}`" class="ui-thin-scroll tw:flex tw:snap-x tw:gap-2.5 tw:overflow-x-auto tw:p-0.5 tw:pb-2">
       <button
         v-for="a in line.product.addons"
         :key="a.id"

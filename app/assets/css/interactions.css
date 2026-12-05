@@ -81,3 +81,12 @@
     scale: none !important;
   }
 }
+
+/* Slider horizontal: scrollbar tipis tanpa tombol panah. */
+.ui-thin-scroll::-webkit-scrollbar { height: 4px; }
+.ui-thin-scroll::-webkit-scrollbar-track { background: transparent; }
+.ui-thin-scroll::-webkit-scrollbar-thumb { background: #d6d6d0; border-radius: 999px; }
+.ui-thin-scroll::-webkit-scrollbar-button { display: none; }
+@supports not selector(::-webkit-scrollbar) {
+  .ui-thin-scroll { scrollbar-width: thin; scrollbar-color: #d6d6d0 transparent; }
+}
