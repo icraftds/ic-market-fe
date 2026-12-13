@@ -41,11 +41,55 @@ const qrisTimeLeft = ref('30:00')
 const pendingTransactionId = ref('')
 let successTimer = null
 
-const paymentMethods = [
-  { id: 'doku', name: 'DOKU Checkout', sub: 'QRIS, Virtual Account (BCA, Mandiri, BRI, BNI), E-Wallet & Kartu', icon: 'material-symbols:credit-card-outline', badge: 'Semua Metode' },
-  { id: 'qris', name: 'QRIS (DOKU)', sub: 'GoPay, OVO, DANA, LinkAja, ShopeePay, Mobile Banking', icon: 'material-symbols:qr-code-2', badge: 'Instan' }
+const methodGroups = [
+  { id: 'qris', name: 'QRIS', sub: 'Scan via GoPay, OVO, DANA, ShopeePay, LinkAja & Mobile Banking', icon: 'material-symbols:qr-code-2', badge: 'Instan' },
+  { id: 'va', name: 'Transfer Bank (Virtual Account)', sub: 'Pilih bank tujuan: BCA, Mandiri, BRI, BNI, Permata, BSI, CIMB', icon: 'material-symbols:account-balance-outline', badge: 'Otomatis' },
+  { id: 'ewallet', name: 'E-Wallet', sub: 'Bayar langsung lewat OVO, DANA, ShopeePay, atau LinkAja', icon: 'material-symbols:account-balance-wallet-outline', badge: 'Praktis' },
+  { id: 'card', name: 'Kartu Kredit / Debit', sub: 'Visa, Mastercard, dan JCB dengan verifikasi 3DS', icon: 'material-symbols:credit-card-outline', badge: 'Kartu' }
 ]
-const selectedMethod = ref('doku')
+
+const bankOptions = [
+  { id: 'va_bca', name: 'BCA', sub: 'Virtual Account BCA' },
+  { id: 'va_mandiri', name: 'Mandiri', sub: 'Virtual Account Mandiri' },
+  { id: 'va_bri', name: 'BRI', sub: 'Virtual Account BRI' },
+  { id: 'va_bni', name: 'BNI', sub: 'Virtual Account BNI' },
+  { id: 'va_permata', name: 'Permata', sub: 'Virtual Account Permata' },
+  { id: 'va_bsi', name: 'BSI', sub: 'Virtual Account BSI' },
+  { id: 'va_cimb', name: 'CIMB Niaga', sub: 'Virtual Account CIMB' }
+]
+
+const ewalletOptions = [
+  { id: 'ewallet_ovo', name: 'OVO', sub: 'Bayar lewat aplikasi OVO' },
+  { id: 'ewallet_dana', name: 'DANA', sub: 'Bayar lewat aplikasi DANA' },
+  { id: 'ewallet_shopeepay', name: 'ShopeePay', sub: 'Bayar lewat ShopeePay' },
+  { id: 'ewallet_linkaja', name: 'LinkAja', sub: 'Bayar lewat LinkAja' }
+]
+
+const selectedGroup = ref('qris')
+const selectedBank = ref('va_bca')
+const selectedEwallet = ref('ewallet_ovo')
+const selectedMethod = ref('qris')
+
+const selectMethodGroup = (groupId) => {
+  selectedGroup.value = groupId
+  if (groupId === 'qris') selectedMethod.value = 'qris'
+  else if (groupId === 'va') selectedMethod.value = selectedBank.value
+  else if (groupId === 'ewallet') selectedMethod.value = selectedEwallet.value
+  else if (groupId === 'card') selectedMethod.value = 'card'
+}
+
+const selectBank = (bankId) => {
+  selectedBank.value = bankId
+  selectedGroup.value = 'va'
+  selectedMethod.value = bankId
+}
+
+const selectEwallet = (walletId) => {
+  selectedEwallet.value = walletId
+  selectedGroup.value = 'ewallet'
+  selectedMethod.value = walletId
+}
+
 const activeTab = ref('topup')
 
 const filterType = ref('all')
@@ -82,7 +126,18 @@ const amounts = [
 ]
 
 const selectedAmount = ref(amounts[0])
-const selectedMethodObj = computed(() => paymentMethods.find(m => m.id === selectedMethod.value) || paymentMethods[0])
+const selectedMethodLabel = computed(() => {
+  if (selectedGroup.value === 'qris') return 'QRIS'
+  if (selectedGroup.value === 'va') {
+    const b = bankOptions.find(x => x.id === selectedBank.value)
+    return b ? `Virtual Account ${b.name}` : 'Transfer Bank (VA)'
+  }
+  if (selectedGroup.value === 'ewallet') {
+    const w = ewalletOptions.find(x => x.id === selectedEwallet.value)
+    return w ? `E-Wallet ${w.name}` : 'E-Wallet'
+  }
+  return 'Kartu Kredit / Debit'
+})
 const adminFee = computed(() => Math.max(0, Number(selectedAmount.value.price) - Number(selectedAmount.value.value)))
 
 onMounted(async () => {
@@ -187,7 +242,7 @@ const processTopup = async () => {
     const errorMsg = error.data?.message || error.message || ''
 
     if (status === 500 || status === 502 || status === 503 || status === 504 || status === 522 || errorMsg.includes('522') || errorMsg.toLowerCase().includes('doku')) {
-      alert('Maaf Server Pembayaran DOKU sedang sibuk, silakan coba dalam beberapa saat.')
+      alert('Maaf layanan pembayaran sedang sibuk, silakan coba dalam beberapa saat.')
     } else {
       alert('Terjadi kesalahan saat memproses top up. Pastikan server backend berjalan.')
     }
@@ -250,9 +305,9 @@ const poll = usePaymentPoll(async (isCurrent) => {
   successTimer = setTimeout(() => {
     if (String(session.value?.id) !== owner) return
     showSuccessModal.value = true
-  }, 1500)
+  }, 250)
   return true
-}, { isAuthenticated: () => !!session.value, onTimeout: () => { successMsg.value = 'Pembayaran masih diproses. Buka kembali detail pembayaran DOKU untuk memeriksa status top-up.' } })
+}, { isAuthenticated: () => !!session.value, onTimeout: () => { successMsg.value = 'Pembayaran masih diproses. Buka kembali detail pembayaran untuk memeriksa status top-up.' } })
 
 const startPolling = () => poll.start()
 const closeQrisModal = () => {
@@ -361,7 +416,7 @@ const handleOpenQris = () => {
       <div>
         <span class="tw:font-mono tw:text-[11px] tw:font-bold tw:tracking-[0.1em] tw:text-brand tw:uppercase">Dompet iCoin-Z</span>
         <h1 class="tw:mt-1 tw:mb-0 tw:font-display tw:text-[length:clamp(26px,3.2vw,36px)] tw:leading-[1.1] tw:font-extrabold tw:tracking-[-0.025em] tw:text-ink">Top Up iCoin-Z</h1>
-        <p class="tw:m-0 tw:mt-1 tw:font-sans tw:text-sm tw:text-ink-2">Isi saldo iCoin-Z instan untuk belanja aset digital dan layanan di IC Market.</p>
+        <p class="tw:m-0 tw:mt-1 tw:font-sans tw:text-sm tw:text-ink-2">Isi saldo iCoin-Z instan untuk belanja aset digital dan layanan di IC Market dan ekosistem iCraft.</p>
       </div>
 
       <div class="tw:inline-flex tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-1 tw:shadow-[0_2px_8px_rgba(15,23,42,0.03)]">
@@ -422,7 +477,7 @@ const handleOpenQris = () => {
 
     <!-- Status Banners -->
     <div class="tw:mb-6 tw:space-y-3">
-      <!-- Pending DOKU Invoice Banner -->
+      <!-- Pending Invoice Banner -->
       <div v-if="qrisUrl || qrisString" class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:rounded-2xl tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:p-4">
         <div class="tw:flex tw:items-center tw:gap-3.5">
           <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-brand tw:text-white">
@@ -430,7 +485,7 @@ const handleOpenQris = () => {
           </span>
           <div>
             <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-              <strong class="tw:font-sans tw:text-sm tw:text-ink">Menunggu Pembayaran DOKU</strong>
+              <strong class="tw:font-sans tw:text-sm tw:text-ink">Menunggu Pembayaran</strong>
               <span class="tw:rounded-full tw:bg-white tw:px-2.5 tw:py-0.5 tw:font-mono tw:text-[11px] tw:font-bold tw:text-brand">{{ qrisTimeLeft }}</span>
             </div>
             <p class="tw:m-0 tw:mt-0.5 tw:font-sans tw:text-xs tw:text-ink-2">
@@ -555,24 +610,24 @@ const handleOpenQris = () => {
             <span class="tw:grid tw:size-7 tw:place-items-center tw:rounded-lg tw:bg-brand tw:font-mono tw:text-xs tw:font-bold tw:text-white">2</span>
             <div>
               <h2 class="tw:m-0 tw:font-display tw:text-lg tw:font-extrabold tw:text-ink">Metode Pembayaran</h2>
-              <p class="tw:m-0 tw:font-sans tw:text-xs tw:text-muted">Diproses aman via DOKU Payment Gateway langsung di modal.</p>
+              <p class="tw:m-0 tw:font-sans tw:text-xs tw:text-muted">Pilih metode pembayaran langsung — transaksi diproses aman di dalam modal.</p>
             </div>
           </div>
 
           <div class="tw:grid tw:gap-3 tw:sm:grid-cols-2">
             <button
-              v-for="method in paymentMethods"
+              v-for="method in methodGroups"
               :key="method.id"
               type="button"
               class="tw:m-0 tw:flex tw:cursor-pointer tw:items-start tw:gap-3 tw:rounded-2xl tw:border-[1.5px] tw:border-solid tw:p-4 tw:text-left tw:transition-all"
-              :class="selectedMethod === method.id
+              :class="selectedGroup === method.id
                 ? 'tw:border-brand tw:bg-[#f5f9ff] tw:shadow-[0_8px_22px_rgba(15,102,234,0.1)]'
                 : 'tw:border-line tw:bg-surface tw:hover:border-[#cbd5e1]'"
-              @click="selectedMethod = method.id"
+              @click="selectMethodGroup(method.id)"
             >
               <span
                 class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-xl"
-                :class="selectedMethod === method.id ? 'tw:bg-brand tw:text-white' : 'tw:bg-[#f1f5f9] tw:text-ink-2'"
+                :class="selectedGroup === method.id ? 'tw:bg-brand tw:text-white' : 'tw:bg-[#f1f5f9] tw:text-ink-2'"
               >
                 <Icon :name="method.icon" class="tw:size-5" aria-hidden="true" />
               </span>
@@ -585,13 +640,70 @@ const handleOpenQris = () => {
               </div>
             </button>
           </div>
+
+          <!-- Sub-pilihan Bank (muncul saat memilih Transfer Bank / Virtual Account) -->
+          <div v-if="selectedGroup === 'va'" class="tw:mt-4 tw:rounded-2xl tw:border tw:border-solid tw:border-[#dbeafe] tw:bg-[#f8fbff] tw:p-4">
+            <div class="tw:mb-3 tw:flex items-center justify-between">
+              <span class="tw:font-sans tw:text-xs tw:font-bold tw:text-ink">Pilih Bank Virtual Account</span>
+            </div>
+            <div class="tw:grid tw:grid-cols-2 tw:gap-2.5 tw:sm:grid-cols-3">
+              <button
+                v-for="bank in bankOptions"
+                :key="bank.id"
+                type="button"
+                class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border-[1.5px] tw:border-solid tw:px-3.5 tw:py-2.5 tw:text-left tw:transition-all"
+                :class="selectedBank === bank.id
+                  ? 'tw:border-brand tw:bg-white tw:shadow-[0_4px_12px_rgba(15,102,234,0.12)]'
+                  : 'tw:border-line tw:bg-white/70 tw:hover:border-[#cbd5e1] tw:hover:bg-white'"
+                @click="selectBank(bank.id)"
+              >
+                <div class="tw:min-w-0">
+                  <div class="tw:font-display tw:text-sm tw:font-extrabold tw:text-ink">{{ bank.name }}</div>
+                  <div class="tw:truncate tw:font-sans tw:text-[11px] tw:text-muted">{{ bank.sub }}</div>
+                </div>
+                <span
+                  class="tw:grid tw:size-4 tw:shrink-0 tw:place-items-center tw:rounded-full tw:border tw:border-solid"
+                  :class="selectedBank === bank.id ? 'tw:border-brand tw:bg-brand tw:text-white' : 'tw:border-[#d4d4ce] tw:bg-white'"
+                >
+                  <Icon v-if="selectedBank === bank.id" name="material-symbols:check" class="tw:size-3" aria-hidden="true" />
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Sub-pilihan E-Wallet (muncul saat memilih E-Wallet) -->
+          <div v-if="selectedGroup === 'ewallet'" class="tw:mt-4 tw:rounded-2xl tw:border tw:border-solid tw:border-[#dbeafe] tw:bg-[#f8fbff] tw:p-4">
+            <div class="tw:mb-3">
+              <span class="tw:font-sans tw:text-xs tw:font-bold tw:text-ink">Pilih Aplikasi E-Wallet</span>
+            </div>
+            <div class="tw:grid tw:grid-cols-2 tw:gap-2.5 tw:sm:grid-cols-4">
+              <button
+                v-for="ew in ewalletOptions"
+                :key="ew.id"
+                type="button"
+                class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border-[1.5px] tw:border-solid tw:px-3.5 tw:py-2.5 tw:text-left tw:transition-all"
+                :class="selectedEwallet === ew.id
+                  ? 'tw:border-brand tw:bg-white tw:shadow-[0_4px_12px_rgba(15,102,234,0.12)]'
+                  : 'tw:border-line tw:bg-white/70 tw:hover:border-[#cbd5e1] tw:hover:bg-white'"
+                @click="selectEwallet(ew.id)"
+              >
+                <span class="tw:font-display tw:text-sm tw:font-extrabold tw:text-ink">{{ ew.name }}</span>
+                <span
+                  class="tw:grid tw:size-4 tw:shrink-0 tw:place-items-center tw:rounded-full tw:border tw:border-solid"
+                  :class="selectedEwallet === ew.id ? 'tw:border-brand tw:bg-brand tw:text-white' : 'tw:border-[#d4d4ce] tw:bg-white'"
+                >
+                  <Icon v-if="selectedEwallet === ew.id" name="material-symbols:check" class="tw:size-3" aria-hidden="true" />
+                </span>
+              </button>
+            </div>
+          </div>
         </section>
       </div>
 
       <!-- Right: Sticky Checkout Summary -->
       <aside class="tw:rounded-[22px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-5 tw:shadow-[0_4px_20px_rgba(15,23,42,0.05)] tw:md:p-6 tw:lg:sticky tw:lg:top-28">
         <h2 class="tw:m-0 tw:font-display tw:text-lg tw:font-extrabold tw:text-ink">Ringkasan Top Up</h2>
-        <p class="tw:m-0 tw:mt-0.5 tw:font-sans tw:text-xs tw:text-muted">Periksa detail sebelum membuka pembayaran DOKU.</p>
+        <p class="tw:m-0 tw:mt-0.5 tw:font-sans tw:text-xs tw:text-muted">Periksa detail sebelum melanjutkan pembayaran.</p>
 
         <dl class="tw:m-0 tw:mt-5 tw:space-y-3 tw:border-0 tw:border-t tw:border-solid tw:border-[#efefea] tw:pt-4 tw:font-sans tw:text-sm">
           <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
@@ -603,7 +715,7 @@ const handleOpenQris = () => {
           </div>
           <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
             <dt class="tw:text-ink-2">Metode</dt>
-            <dd class="tw:m-0 tw:font-semibold tw:text-ink">{{ selectedMethodObj.name }}</dd>
+            <dd class="tw:m-0 tw:font-semibold tw:text-ink">{{ selectedMethodLabel }}</dd>
           </div>
           <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
             <dt class="tw:text-ink-2">Biaya Admin</dt>
@@ -644,7 +756,7 @@ const handleOpenQris = () => {
         </p>
 
         <div class="tw:mt-4 tw:flex tw:items-center tw:justify-center tw:gap-4 tw:border-0 tw:border-t tw:border-solid tw:border-[#efefea] tw:pt-3.5 tw:font-mono tw:text-[10.5px] tw:text-muted">
-          <span class="tw:inline-flex tw:items-center tw:gap-1"><Icon name="material-symbols:lock-outline" class="tw:size-3.5 tw:text-ok" aria-hidden="true" />Terenkripsi DOKU</span>
+          <span class="tw:inline-flex tw:items-center tw:gap-1"><Icon name="material-symbols:lock-outline" class="tw:size-3.5 tw:text-ok" aria-hidden="true" />Pembayaran Terenkripsi</span>
           <span class="tw:inline-flex tw:items-center tw:gap-1"><Icon name="material-symbols:bolt-outline" class="tw:size-3.5 tw:text-brand" aria-hidden="true" />Saldo Otomatis</span>
         </div>
       </aside>
@@ -720,7 +832,7 @@ const handleOpenQris = () => {
                 <Icon name="material-symbols:verified-user-outline" class="tw:size-5" aria-hidden="true" />
               </span>
               <div>
-                <h3 class="tw:m-0 tw:font-display tw:text-base tw:font-extrabold tw:text-ink">Pembayaran DOKU</h3>
+                <h3 class="tw:m-0 tw:font-display tw:text-base tw:font-extrabold tw:text-ink">Instruksi Pembayaran</h3>
                 <div class="tw:mt-0.5 tw:flex tw:flex-wrap tw:items-center tw:gap-2 tw:font-mono tw:text-[11px] tw:text-muted">
                   <span class="tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:bg-[#eff6ff] tw:px-2 tw:py-0.5 tw:font-bold tw:text-brand">
                     <Icon name="material-symbols:schedule" class="tw:size-3.5" aria-hidden="true" />
@@ -782,12 +894,12 @@ const handleOpenQris = () => {
               </div>
             </template>
 
-            <!-- Embedded DOKU Checkout in Modal -->
+            <!-- Embedded Payment Checkout in Modal -->
             <template v-else-if="qrisUrl">
               <div class="tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-white tw:shadow-sm">
                 <iframe
                   :src="qrisUrl"
-                  title="DOKU Checkout Payment"
+                  title="Halaman Pembayaran"
                   class="tw:block tw:h-[520px] tw:w-full tw:border-0"
                   allow="payment *"
                   referrerpolicy="no-referrer-when-downgrade"
@@ -795,7 +907,7 @@ const handleOpenQris = () => {
               </div>
 
               <div class="tw:mt-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border tw:border-solid tw:border-[#e2e8f0] tw:bg-white tw:px-3.5 tw:py-2.5">
-                <span class="tw:font-sans tw:text-xs tw:text-muted">Halaman DOKU tidak termuat atau butuh redirect bank?</span>
+                <span class="tw:font-sans tw:text-xs tw:text-muted">Halaman pembayaran tidak termuat atau butuh verifikasi bank?</span>
                 <div class="tw:flex tw:flex-wrap tw:gap-2">
                   <button
                     type="button"
@@ -810,7 +922,7 @@ const handleOpenQris = () => {
                     class="tw:m-0 tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-lg tw:border-0 tw:bg-ink tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:hover:bg-ink-2"
                     @click="goToDokuCheckout"
                   >
-                    Buka Halaman DOKU
+                    Buka Halaman Pembayaran
                     <Icon name="material-symbols:arrow-forward" class="tw:size-3.5" aria-hidden="true" />
                   </button>
                 </div>
@@ -866,7 +978,7 @@ const handleOpenQris = () => {
               <strong>Penting:</strong> Saldo iCoin-Z yang telah dibeli tidak dapat diuangkan kembali.
             </div>
             <ul class="tw:m-0 tw:space-y-2 tw:pl-5">
-              <li>iCoin-Z adalah alat tukar virtual yang hanya berlaku di dalam ekosistem IC Market.</li>
+              <li>iCoin-Z adalah alat tukar virtual yang hanya berlaku di dalam ekosistem IC Market dan ekosistem iCraft.</li>
               <li>Pastikan nominal top up dan metode pembayaran sudah sesuai sebelum melanjutkan.</li>
               <li>Batas transaksi harian: Rp 2.000.000 (Basic) / Rp 10.000.000 (Premium).</li>
               <li>Jika saldo bank terpotong namun iCoin-Z belum bertambah, hubungi dukungan maksimal 1x24 jam dengan bukti transaksi.</li>
@@ -879,25 +991,30 @@ const handleOpenQris = () => {
       </div>
     </Teleport>
 
-    <!-- MODAL: TOP UP BERHASIL -->
+    <!-- MODAL: TOP UP BERHASIL (Festive Floating & Spinning iCoin-Z) -->
     <Teleport to="body">
-      <div v-if="showSuccessModal" class="tw:fixed tw:inset-0 tw:z-[9999] tw:flex tw:items-center tw:justify-center tw:bg-[#0b1220]/80 tw:p-4 tw:backdrop-blur-md" @click.self="showSuccessModal = false">
-        <div class="tw:w-full tw:max-w-[400px] tw:rounded-[26px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-8 tw:text-center tw:shadow-2xl">
-          <div class="tw:mx-auto tw:grid tw:size-20 tw:place-items-center tw:rounded-full tw:bg-[#dcfce7]">
-            <img src="/icoinz.svg" alt="iCoinz" class="tw:size-12">
+      <Transition name="celebration-modal">
+        <div v-if="showSuccessModal" class="celebration-overlay" @click.self="showSuccessModal = false">
+          <div class="celebration-content">
+            <div class="glow-bg" />
+
+            <h2 class="celebration-title">TOP UP BERHASIL!</h2>
+
+            <div class="coin-container">
+              <img src="/icoinz.svg" alt="iCoinz" class="spinning-coin">
+            </div>
+
+            <div class="celebration-amount">
+              +{{ formatCoin(topupAmount) }}
+            </div>
+            <p class="celebration-desc">Saldo iCoin-Z Anda telah bertambah dan siap digunakan.</p>
+
+            <button type="button" class="celebration-done-btn" @click="showSuccessModal = false">
+              Selesai
+            </button>
           </div>
-          <span class="tw:mt-4 tw:inline-block tw:rounded-full tw:bg-[#dcfce7] tw:px-3 tw:py-1 tw:font-mono tw:text-[11px] tw:font-bold tw:text-[#166534]">TOP UP BERHASIL</span>
-          <div class="tw:mt-3 tw:font-display tw:text-4xl tw:font-extrabold tw:text-ink">+{{ formatCoin(topupAmount) }}</div>
-          <p class="tw:m-0 tw:mt-1.5 tw:font-sans tw:text-sm tw:text-ink-2">Saldo iCoin-Z Anda telah bertambah dan siap digunakan.</p>
-          <button
-            type="button"
-            class="tw:m-0 tw:mt-6 tw:min-h-11 tw:w-full tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-brand tw:font-sans tw:text-sm tw:font-bold tw:text-white tw:hover:bg-[#1d4ed8]"
-            @click="showSuccessModal = false"
-          >
-            Selesai
-          </button>
         </div>
-      </div>
+      </Transition>
     </Teleport>
 
     <!-- MODAL: WAKTU HABIS -->
@@ -921,3 +1038,133 @@ const handleOpenQris = () => {
     </Teleport>
   </div>
 </template>
+
+<style scoped>
+.celebration-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 14, 26, 0.88);
+  backdrop-filter: blur(12px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.celebration-content {
+  position: relative;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 420px;
+  animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.glow-bg {
+  position: absolute;
+  top: 44%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.42) 0%, rgba(245, 158, 11, 0.14) 42%, transparent 72%);
+  z-index: -1;
+  animation: pulseGlow 2.2s ease-in-out infinite alternate;
+}
+
+.celebration-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 1.8px;
+  margin: 0 0 28px;
+  background: linear-gradient(180deg, #fef08a 0%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(245, 158, 11, 0.45));
+}
+
+.coin-container {
+  perspective: 1000px;
+  margin-bottom: 24px;
+  animation: floatCoin 2.6s ease-in-out infinite;
+}
+
+.spinning-coin {
+  width: 132px;
+  height: 132px;
+  filter: drop-shadow(0 14px 28px rgba(245, 158, 11, 0.55));
+  animation: spinCoinY 3.2s linear infinite;
+  transform-style: preserve-3d;
+}
+
+.celebration-amount {
+  font-family: 'Outfit', sans-serif;
+  font-size: 46px;
+  font-weight: 900;
+  color: #ffffff;
+  text-shadow: 0 4px 24px rgba(255, 255, 255, 0.35);
+  line-height: 1.1;
+  margin-bottom: 8px;
+}
+
+.celebration-desc {
+  margin: 0 0 28px;
+  font-size: 14.5px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.celebration-done-btn {
+  min-width: 180px;
+  min-height: 46px;
+  padding: 0 28px;
+  border: none;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #fbbf24, #f59e0b);
+  color: #0b1220;
+  font-family: 'Outfit', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(245, 158, 11, 0.38);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.celebration-done-btn:hover {
+  transform: translateY(-2px);
+  opacity: 0.95;
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.84) translateY(12px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes pulseGlow {
+  0% { transform: translate(-50%, -50%) scale(0.92); opacity: 0.75; }
+  100% { transform: translate(-50%, -50%) scale(1.12); opacity: 1; }
+}
+
+@keyframes floatCoin {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+
+@keyframes spinCoinY {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+
+.celebration-modal-enter-active,
+.celebration-modal-leave-active {
+  transition: opacity 0.25s ease;
+}
+
+.celebration-modal-enter-from,
+.celebration-modal-leave-to {
+  opacity: 0;
+}
+</style>

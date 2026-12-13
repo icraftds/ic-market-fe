@@ -38,6 +38,7 @@ onBeforeUnmount(() => {
       <slot />
     </main>
     <LayoutAppFooter />
+    <LayoutSupportFab />
     <UiToaster :toasts="ui.toasts" @dismiss="ui.dismiss" />
   </div>
 </template>

@@ -55,7 +55,8 @@ const fan = computed(() => {
         cat: p.categoryName || 'Produk',
         name: p.name,
         image: p.image || '',
-        price: isFree ? 'Gratis' : `Z ${number(p.price)}`,
+        isFree,
+        priceNum: number(p.price),
         to: `/product/${p.slug}`,
         cls: [fanBg[slot], fanSlot[slot]],
         priceCls: isFree ? 'tw:text-[#86efac]' : 'tw:text-[#93c5fd]'
@@ -64,7 +65,9 @@ const fan = computed(() => {
   }
   return heroFan.map((c, i) => {
     const p = catalog.products.find((x) => x.name === c.name)
-    return { ...c, image: p?.image || '', key: `fallback-${i}`, to: p ? `/product/${p.slug}` : '/kategori/semua', cls: [fanBg[i], fanSlot[i]], priceCls: priceColor[c.priceColor] }
+    const isFree = String(c.price).toLowerCase() === 'gratis'
+    const priceNum = String(c.price).replace(/^Z\s*/i, '')
+    return { ...c, isFree, priceNum, image: p?.image || '', key: `fallback-${i}`, to: p ? `/product/${p.slug}` : '/kategori/semua', cls: [fanBg[i], fanSlot[i]], priceCls: priceColor[c.priceColor] }
   })
 })
 
@@ -105,11 +108,17 @@ const focusRing = 'tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-
         :class="[c.cls, focusRing]"
       >
         <img v-if="c.image" :src="c.image" :alt="c.name" class="tw:absolute tw:inset-0 tw:size-full tw:object-cover tw:opacity-85">
-        <span class="tw:absolute tw:top-3 tw:left-3 tw:z-10 tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:bg-[#ef4444] tw:px-2 tw:py-[3px] tw:font-mono tw:text-[10px] tw:font-bold tw:tracking-[0.04em] tw:text-white">HOT</span>
+        <span class="hot-fire-badge tw:absolute tw:top-3 tw:left-3 tw:z-10 tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:px-2 tw:py-[3px] tw:font-mono tw:text-[10px] tw:font-bold tw:tracking-[0.04em] tw:text-white"><Icon name="material-symbols:local-fire-department" class="tw:size-3" aria-hidden="true" />HOT</span>
         <span class="tw:absolute tw:inset-x-0 tw:bottom-0 tw:z-10 tw:bg-[linear-gradient(180deg,rgba(8,13,28,0)_0%,rgba(8,13,28,0.88)_55%)] tw:p-3.5 tw:text-left tw:text-white">
           <span class="tw:block tw:truncate tw:font-mono tw:text-[9.5px] tw:font-semibold tw:tracking-[0.07em] tw:text-[#a5b4fc] tw:uppercase">{{ c.cat }}</span>
           <span class="tw:mt-[3px] tw:line-clamp-2 tw:block tw:font-display tw:text-sm tw:leading-[1.25] tw:font-bold">{{ c.name }}</span>
-          <span class="tw:mt-[5px] tw:block tw:font-sans tw:text-[12.5px] tw:font-bold" :class="c.priceCls">{{ c.price }}</span>
+          <span class="tw:mt-[5px] tw:flex tw:items-center tw:gap-1.5 tw:font-sans tw:text-[12.5px] tw:font-bold" :class="c.priceCls">
+            <template v-if="c.isFree">Gratis</template>
+            <template v-else>
+              <img src="/icoinz.svg" alt="iCoin-Z" class="tw:size-4 tw:shrink-0">
+              <span>{{ c.priceNum }}</span>
+            </template>
+          </span>
         </span>
       </NuxtLink>
     </div>

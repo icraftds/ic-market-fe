@@ -27,14 +27,14 @@ const tints = [
       <span v-else aria-hidden="true" class="tw:block tw:aspect-[4/3] tw:bg-linear-135 tw:to-bg" :class="tints[tint % tints.length]" />
       <span
         v-if="product.hot"
-        class="tw:absolute tw:top-1.5 tw:right-1.5 tw:inline-flex tw:items-center tw:gap-0.5 tw:rounded-full tw:bg-[#ef4444] tw:px-1.5 tw:py-[2px] tw:font-mono tw:text-[9px] tw:font-bold tw:text-white"
+        class="hot-fire-badge tw:absolute tw:top-1.5 tw:right-1.5 tw:inline-flex tw:items-center tw:gap-0.5 tw:rounded-full tw:px-1.5 tw:py-[2px] tw:font-mono tw:text-[9px] tw:font-bold tw:text-white"
       >HOT</span>
     </div>
     <div class="tw:px-2.5 tw:pt-2 tw:pb-2.5">
       <div class="tw:h-[34px] tw:overflow-hidden tw:font-sans tw:text-[12.5px] tw:leading-[1.35] tw:font-semibold">{{ product.name }}</div>
-      <div class="tw:mt-1.5 tw:font-display tw:text-sm tw:font-extrabold">
+      <div class="tw:mt-1.5 tw:flex tw:items-center tw:gap-1 tw:font-display tw:text-sm tw:font-extrabold">
         <template v-if="Number(product.price) === 0">Gratis</template>
-        <template v-else>Z {{ number(product.price) }}</template>
+        <template v-else><img src="/icoinz.svg" alt="iCoin-Z" class="tw:size-4 tw:shrink-0"><span>{{ number(product.price) }}</span></template>
       </div>
     </div>
   </NuxtLink>

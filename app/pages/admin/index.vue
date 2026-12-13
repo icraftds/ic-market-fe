@@ -17,6 +17,7 @@ const stats = ref({
   total_orders: 0,
   total_products: 0,
   pending_applications: 0,
+  open_reports: 0,
   recent_orders: []
 })
 
@@ -72,6 +73,7 @@ const kpis = computed(() => [
 ])
 
 const quickLinks = computed(() => [
+  { to: '/admin/reports', title: 'Laporan Kendala', desc: 'Tinjau & tindak lanjuti kendala yang dikirim pengguna', badge: stats.value.open_reports || null, icon: 'material-symbols:report-problem-outline' },
   { to: '/admin/onboardings', title: 'Approval Onboarding', desc: 'Review pengajuan buka toko seller baru', badge: stats.value.pending_applications || null, icon: 'material-symbols:fact-check-outline' },
   { to: '/admin/users', title: 'Kelola Seller & Buyer', desc: 'Atur peran pengguna di ekosistem IC Market', icon: 'material-symbols:manage-accounts-outline' },
   { to: '/admin/stores', title: 'Manajemen Toko', desc: 'Setujui, aktifkan, atau tangguhkan toko', badge: stats.value.pending_stores || null, icon: 'material-symbols:store-outline' },

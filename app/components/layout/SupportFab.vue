@@ -1,0 +1,280 @@
+<script setup>
+import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+
+const route = useRoute()
+const config = useRuntimeConfig()
+const auth = useAuthStore()
+const productApi = useProductApi()
+const authToken = useAuthCredential()
+
+const open = ref(false)
+const mode = ref('menu') // 'menu' | 'form' | 'sent'
+const submitting = ref(false)
+const errorMsg = ref('')
+const wrap = ref(null)
+
+const categories = [
+  { value: 'topup', label: 'Top Up iCoin-Z' },
+  { value: 'order', label: 'Pesanan & Download' },
+  { value: 'account', label: 'Akun & Login' },
+  { value: 'seller', label: 'Toko & Seller' },
+  { value: 'bug', label: 'Bug / Error Tampilan' },
+  { value: 'other', label: 'Kendala Lainnya' }
+]
+
+const form = reactive({
+  name: '',
+  email: '',
+  category: 'topup',
+  subject: '',
+  message: ''
+})
+
+const prefillUser = () => {
+  if (!form.name && auth.user?.name) form.name = auth.user.name
+  if (!form.email && auth.user?.email) form.email = auth.user.email
+}
+
+const openForm = () => {
+  prefillUser()
+  errorMsg.value = ''
+  mode.value = 'form'
+}
+
+const resetForm = () => {
+  form.subject = ''
+  form.message = ''
+  errorMsg.value = ''
+  mode.value = 'form'
+}
+
+const submitReport = async () => {
+  if (submitting.value) return
+  errorMsg.value = ''
+  const name = form.name.trim()
+  const email = form.email.trim()
+  const subject = form.subject.trim()
+  const message = form.message.trim()
+
+  if (name.length < 2 || !email || subject.length < 3 || message.length < 5) {
+    errorMsg.value = 'Lengkapi nama, email aktif, judul kendala (min. 3 karakter), dan deskripsi (min. 5 karakter).'
+    return
+  }
+
+  submitting.value = true
+  try {
+    const headers = authToken.value ? { Authorization: `Bearer ${authToken.value}` } : {}
+    const res = await productApi(`${config.public.apiBase}/support/reports`, {
+      method: 'POST',
+      headers,
+      body: {
+        name,
+        email,
+        category: form.category,
+        subject,
+        message,
+        page_url: route.fullPath
+      }
+    })
+    if (res?.success) {
+      form.subject = ''
+      form.message = ''
+      mode.value = 'sent'
+    } else {
+      errorMsg.value = res?.message || 'Gagal mengirim laporan kendala.'
+    }
+  } catch (err) {
+    errorMsg.value = err?.data?.message || 'Gagal mengirim laporan. Silakan coba lagi sebentar.'
+  } finally {
+    submitting.value = false
+  }
+}
+
+const onDocClick = (e) => {
+  if (open.value && wrap.value && !wrap.value.contains(e.target)) open.value = false
+}
+const onKey = (e) => {
+  if (e.key === 'Escape' && open.value) open.value = false
+}
+
+watch(() => route.fullPath, () => { open.value = false })
+watch(open, (v) => {
+  if (!v && mode.value === 'sent') mode.value = 'menu'
+  if (v) prefillUser()
+})
+
+onMounted(() => {
+  document.addEventListener('click', onDocClick)
+  document.addEventListener('keydown', onKey)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocClick)
+  document.removeEventListener('keydown', onKey)
+})
+
+const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#dce3ec] tw:bg-[#f8fafc] tw:px-3 tw:py-2 tw:font-sans tw:text-xs tw:text-ink tw:outline-none tw:focus:border-brand tw:focus:bg-white'
+</script>
+
+<template>
+  <div ref="wrap" class="tw:fixed tw:right-5 tw:bottom-5 tw:z-40 tw:flex tw:flex-col tw:items-end tw:gap-2.5">
+    <div
+      v-if="open"
+      role="dialog"
+      aria-label="Pusat Dukungan"
+      class="tw:w-[320px] tw:max-w-[calc(100vw-32px)] tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-pop"
+    >
+      <!-- Header -->
+      <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:bg-gradient-to-r tw:from-[#0b1220] tw:to-[#1d4ed8] tw:px-4 tw:py-3.5 tw:text-white">
+        <div class="tw:flex tw:items-center tw:gap-2">
+          <button
+            v-if="mode !== 'menu'"
+            type="button"
+            aria-label="Kembali"
+            class="tw:m-0 tw:grid tw:size-7 tw:cursor-pointer tw:place-items-center tw:rounded-lg tw:border-0 tw:bg-white/15 tw:text-white tw:hover:bg-white/25"
+            @click="mode = 'menu'"
+          >
+            <Icon name="material-symbols:arrow-back" class="tw:size-4" aria-hidden="true" />
+          </button>
+          <div>
+            <div class="tw:font-display tw:text-sm tw:font-extrabold">
+              {{ mode === 'form' ? 'Laporkan Kendala' : mode === 'sent' ? 'Laporan Terkirim' : 'Butuh Bantuan?' }}
+            </div>
+            <div class="tw:mt-0.5 tw:font-sans tw:text-[11px] tw:text-[#cbd5e1]">
+              {{ mode === 'form' ? 'Laporan langsung masuk ke Admin Utama.' : 'Tim dukungan IC Market siap membantu.' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Mode: Menu -->
+      <div v-if="mode === 'menu'" class="tw:flex tw:flex-col tw:gap-1 tw:p-2.5">
+        <button
+          type="button"
+          class="tw:m-0 tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-xl tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:px-3 tw:py-2.5 tw:text-left tw:font-sans tw:text-xs tw:font-semibold tw:text-ink tw:transition-colors tw:hover:bg-[#dbeafe]"
+          @click="openForm"
+        >
+          <span class="tw:grid tw:size-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand tw:text-white">
+            <Icon name="material-symbols:report-problem-outline" class="tw:size-[18px]" aria-hidden="true" />
+          </span>
+          <span class="tw:min-w-0 tw:flex-1">
+            <span class="tw:block tw:font-bold tw:text-brand">Laporkan Kendala</span>
+            <span class="tw:block tw:text-[11px] tw:font-normal tw:text-ink-2">Kirim langsung ke Admin Utama</span>
+          </span>
+          <Icon name="material-symbols:chevron-right" class="tw:size-4 tw:text-brand" aria-hidden="true" />
+        </button>
+
+        <NuxtLink
+          to="/faq"
+          class="tw:flex tw:items-center tw:gap-2.5 tw:rounded-xl tw:px-3 tw:py-2.5 tw:font-sans tw:text-xs tw:font-semibold tw:text-ink tw:no-underline tw:hover:bg-[#f4f4f1]"
+          @click="open = false"
+        >
+          <span class="tw:grid tw:size-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-[#ecfdf5] tw:text-ok">
+            <Icon name="material-symbols:help-outline" class="tw:size-[18px]" aria-hidden="true" />
+          </span>
+          <span>
+            <span class="tw:block tw:font-bold">FAQ &amp; Tanya Jawab</span>
+            <span class="tw:block tw:text-[11px] tw:font-normal tw:text-muted">Jawaban cepat seputar layanan</span>
+          </span>
+        </NuxtLink>
+
+        <NuxtLink
+          to="/panduan"
+          class="tw:flex tw:items-center tw:gap-2.5 tw:rounded-xl tw:px-3 tw:py-2.5 tw:font-sans tw:text-xs tw:font-semibold tw:text-ink tw:no-underline tw:hover:bg-[#f4f4f1]"
+          @click="open = false"
+        >
+          <span class="tw:grid tw:size-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-[#f5f3ff] tw:text-[#7c3aed]">
+            <Icon name="material-symbols:menu-book-outline" class="tw:size-[18px]" aria-hidden="true" />
+          </span>
+          <span>
+            <span class="tw:block tw:font-bold">Panduan Pembeli &amp; Seller</span>
+            <span class="tw:block tw:text-[11px] tw:font-normal tw:text-muted">Langkah belanja &amp; buka toko</span>
+          </span>
+        </NuxtLink>
+
+        <a
+          href="mailto:icraft.digitals@gmail.com"
+          class="tw:flex tw:items-center tw:gap-2.5 tw:rounded-xl tw:px-3 tw:py-2.5 tw:font-sans tw:text-xs tw:font-semibold tw:text-ink tw:no-underline tw:hover:bg-[#f4f4f1]"
+          @click="open = false"
+        >
+          <span class="tw:grid tw:size-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-[#f1f5f9] tw:text-ink-2">
+            <Icon name="material-symbols:mail-outline" class="tw:size-[18px]" aria-hidden="true" />
+          </span>
+          <span class="tw:min-w-0">
+            <span class="tw:block tw:font-bold">Email Dukungan</span>
+            <span class="tw:block tw:truncate tw:text-[11px] tw:font-normal tw:text-muted">icraft.digitals@gmail.com</span>
+          </span>
+        </a>
+      </div>
+
+      <!-- Mode: Form -->
+      <form v-else-if="mode === 'form'" class="tw:space-y-2.5 tw:p-3.5" @submit.prevent="submitReport">
+        <div v-if="errorMsg" role="alert" class="tw:rounded-xl tw:bg-[#fef2f2] tw:px-3 tw:py-2 tw:font-sans tw:text-[11.5px] tw:font-medium tw:text-[#b91c1c]">
+          {{ errorMsg }}
+        </div>
+
+        <div class="tw:grid tw:grid-cols-2 tw:gap-2">
+          <label class="tw:block">
+            <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Nama</span>
+            <input v-model="form.name" type="text" required placeholder="Nama Anda" :class="inputCls">
+          </label>
+          <label class="tw:block">
+            <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Email</span>
+            <input v-model="form.email" type="email" required placeholder="nama@email.com" :class="inputCls">
+          </label>
+        </div>
+
+        <label class="tw:block">
+          <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Kategori Kendala</span>
+          <select v-model="form.category" :class="inputCls">
+            <option v-for="c in categories" :key="c.value" :value="c.value">{{ c.label }}</option>
+          </select>
+        </label>
+
+        <label class="tw:block">
+          <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Judul Kendala</span>
+          <input v-model="form.subject" type="text" required minlength="3" maxlength="180" placeholder="Contoh: Saldo top up belum masuk" :class="inputCls">
+        </label>
+
+        <label class="tw:block">
+          <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Detail Kendala</span>
+          <textarea v-model="form.message" rows="3" required minlength="5" maxlength="3000" placeholder="Jelaskan kendala, ID transaksi/pesanan bila ada..." :class="inputCls" />
+        </label>
+
+        <button
+          type="submit"
+          :disabled="submitting"
+          class="tw:m-0 tw:flex tw:min-h-10 tw:w-full tw:cursor-pointer tw:items-center tw:justify-center tw:gap-1.5 tw:rounded-xl tw:border-0 tw:bg-brand tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:hover:bg-[#1d4ed8] tw:disabled:opacity-60"
+        >
+          <Icon :name="submitting ? 'material-symbols:progress-activity' : 'material-symbols:send-outline'" class="tw:size-4" :class="submitting ? 'tw:animate-spin' : ''" aria-hidden="true" />
+          {{ submitting ? 'Mengirim...' : 'Kirim Laporan' }}
+        </button>
+      </form>
+
+      <!-- Mode: Sent -->
+      <div v-else class="tw:p-5 tw:text-center">
+        <span class="tw:mx-auto tw:grid tw:size-12 tw:place-items-center tw:rounded-full tw:bg-[#dcfce7] tw:text-ok">
+          <Icon name="material-symbols:check-circle" class="tw:size-7" aria-hidden="true" />
+        </span>
+        <p class="tw:m-0 tw:mt-3 tw:font-display tw:text-base tw:font-extrabold tw:text-ink">Laporan Berhasil Dikirim!</p>
+        <p class="tw:m-0 tw:mt-1 tw:font-sans tw:text-xs tw:leading-relaxed tw:text-ink-2">
+          Kendala Anda sudah tercatat di panel Admin Utama dan akan segera ditindaklanjuti.
+        </p>
+        <div class="tw:mt-4 tw:flex tw:gap-2">
+          <button type="button" class="tw:m-0 tw:flex-1 tw:cursor-pointer tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-white tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-ink" @click="resetForm">Kirim Lagi</button>
+          <button type="button" class="tw:m-0 tw:flex-1 tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-ink tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-white" @click="open = false">Tutup</button>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      :aria-expanded="open"
+      aria-label="Buka dukungan"
+      class="tw:m-0 tw:inline-flex tw:min-h-12 tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-full tw:border-0 tw:bg-brand tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:shadow-[0_10px_28px_rgba(15,102,234,0.38)] tw:transition-all tw:hover:-translate-y-0.5 tw:hover:bg-[#1d4ed8] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/40 tw:focus-visible:outline-none"
+      @click="open = !open"
+    >
+      <Icon :name="open ? 'material-symbols:close' : 'material-symbols:support-agent'" class="tw:size-5 tw:shrink-0" aria-hidden="true" />
+      <span>{{ open ? 'Tutup' : 'Dukungan' }}</span>
+    </button>
+  </div>
+</template>

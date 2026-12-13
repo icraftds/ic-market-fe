@@ -42,7 +42,8 @@ const adminGroups = [
     label: 'Ringkasan',
     items: [
       { to: '/admin', label: 'Dashboard', icon: 'material-symbols:dashboard-outline', exact: true },
-      { to: '/admin/users', label: 'Pengguna', icon: 'material-symbols:group-outline' }
+      { to: '/admin/users', label: 'Pengguna', icon: 'material-symbols:group-outline' },
+      { to: '/admin/reports', label: 'Laporan Kendala', icon: 'material-symbols:report-problem-outline' }
     ]
   },
   {
