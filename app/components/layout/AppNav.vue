@@ -6,6 +6,10 @@
 import { computed } from 'vue'
 import { sellerNavItem } from '~/utils/onboardingRouting'
 
+defineProps({
+  compact: { type: Boolean, default: false }
+})
+
 const route = useRoute()
 const auth = useAuthStore()
 // Menu toko mengikuti status sesi + aplikasi; disembunyikan sampai sesi terbaca (tanpa kedip label salah).
@@ -34,21 +38,28 @@ const linkCls = (l) => {
 </script>
 
 <template>
-  <div class="tw:border-0 tw:border-t tw:border-solid tw:border-[#efefea] tw:bg-[#fcfcfb]">
-    <nav aria-label="Navigasi utama" class="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:gap-1.5 tw:px-6 tw:py-1.5 tw:font-sans tw:text-[13px] tw:font-semibold">
+  <div
+    class="tw:border-0 tw:border-t tw:border-b tw:border-solid tw:border-t-[#efefea] tw:border-b-line tw:transition-all tw:duration-200"
+    :class="compact ? 'tw:bg-[#fcfcfb]/95 tw:backdrop-blur-md' : 'tw:bg-[#fcfcfb]'"
+  >
+    <nav
+      aria-label="Navigasi utama"
+      class="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:gap-1.5 tw:px-6 tw:font-sans tw:font-semibold tw:transition-all tw:duration-200"
+      :class="compact ? 'tw:py-1 tw:text-[12px]' : 'tw:py-1.5 tw:text-[13px]'"
+    >
       <template v-for="l in links" :key="l.label">
         <NuxtLink
           :to="l.to"
           :aria-current="isActive(l) ? 'page' : undefined"
-          class="tw:flex tw:items-center tw:gap-1.5 tw:rounded-lg tw:px-3 tw:py-1.5 tw:no-underline tw:transition-colors tw:hover:text-brand tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/30 tw:focus-visible:outline-none"
-          :class="linkCls(l)"
+          class="tw:flex tw:items-center tw:gap-1.5 tw:rounded-lg tw:no-underline tw:transition-all tw:duration-200 tw:hover:text-brand tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/30 tw:focus-visible:outline-none"
+          :class="[linkCls(l), compact ? 'tw:px-2.5 tw:py-1' : 'tw:px-3 tw:py-1.5']"
         >
           {{ l.label }}
         </NuxtLink>
       </template>
-      <span class="tw:ml-auto tw:flex tw:flex-wrap tw:gap-2 tw:text-[11px] tw:font-semibold">
-        <span class="tw:rounded-full tw:bg-[#efefea] tw:px-2.5 tw:py-[5px] tw:text-[#5b5b55]">50+ Produk Digital</span>
-        <span class="tw:rounded-full tw:bg-[#efefea] tw:px-2.5 tw:py-[5px] tw:text-[#5b5b55]">Support 30 Hari</span>
+      <span class="tw:ml-auto tw:flex tw:flex-wrap tw:gap-2 tw:font-semibold tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[10px]' : 'tw:text-[11px]'">
+        <span class="tw:rounded-full tw:bg-[#efefea] tw:text-[#5b5b55] tw:transition-all tw:duration-200" :class="compact ? 'tw:px-2 tw:py-[3px]' : 'tw:px-2.5 tw:py-[5px]'">50+ Produk Digital</span>
+        <span class="tw:rounded-full tw:bg-[#efefea] tw:text-[#5b5b55] tw:transition-all tw:duration-200" :class="compact ? 'tw:px-2 tw:py-[3px]' : 'tw:px-2.5 tw:py-[5px]'">Support 30 Hari</span>
       </span>
     </nav>
   </div>

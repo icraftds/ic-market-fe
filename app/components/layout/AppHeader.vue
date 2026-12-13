@@ -7,6 +7,10 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { number } from '~/utils/format'
 
+defineProps({
+  compact: { type: Boolean, default: false }
+})
+
 const config = useRuntimeConfig()
 const route = useRoute()
 const auth = useAuthStore()
@@ -98,21 +102,42 @@ const select = () => { close(); input.value?.blur() }
 </script>
 
 <template>
-  <header class="tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-surface tw:font-sans tw:leading-normal tw:text-ink">
-    <div class="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:gap-5 tw:px-6 tw:py-3.5">
+  <header
+    class="tw:border-0 tw:border-b tw:border-solid tw:border-line tw:font-sans tw:leading-normal tw:text-ink tw:transition-all tw:duration-200"
+    :class="compact ? 'tw:bg-surface/95 tw:backdrop-blur-md' : 'tw:bg-surface'"
+  >
+    <div
+      class="tw:mx-auto tw:flex tw:max-w-[1200px] tw:flex-wrap tw:items-center tw:px-6 tw:transition-all tw:duration-200"
+      :class="compact ? 'tw:gap-3.5 tw:py-2' : 'tw:gap-5 tw:py-3.5'"
+    >
       <NuxtLink to="/" aria-label="IC Market" class="tw:flex tw:items-baseline tw:gap-1.5 tw:font-display tw:text-[28px] tw:font-extrabold tw:tracking-[-.02em] tw:text-inherit tw:no-underline tw:hover:text-brand">
-        <img src="/logo-market.webp" alt="IC Market" width="147" height="28" class="tw:block tw:h-7 tw:w-auto">
+        <img
+          src="/logo-market.webp"
+          alt="IC Market"
+          width="147"
+          height="28"
+          class="tw:block tw:w-auto tw:transition-all tw:duration-200"
+          :class="compact ? 'tw:h-[22px]' : 'tw:h-7'"
+        >
       </NuxtLink>
 
       <div ref="wrap" class="tw:relative tw:min-w-0 tw:flex-[1_1_360px]" @focusin="onFocusin" @focusout="onFocusout">
         <form
           role="search"
-          class="tw:flex tw:min-w-0 tw:overflow-hidden tw:rounded-[14px] tw:border-[1.5px] tw:border-solid"
-          :class="highlighted ? 'tw:border-brand tw:bg-surface tw:shadow-[0_0_0_3px_#e8f0ff]' : 'tw:border-[#e8e8e8] tw:bg-[#f5f5f7]'"
+          class="tw:flex tw:min-w-0 tw:overflow-hidden tw:border-[1.5px] tw:border-solid tw:transition-all tw:duration-200"
+          :class="[
+            compact ? 'tw:rounded-[11px]' : 'tw:rounded-[14px]',
+            highlighted ? 'tw:border-brand tw:bg-surface tw:shadow-[0_0_0_3px_#e8f0ff]' : 'tw:border-[#e8e8e8] tw:bg-[#f5f5f7]'
+          ]"
           @submit.prevent="submit"
         >
           <label :for="inputId" class="tw:sr-only">Cari produk</label>
-          <Icon name="material-symbols:search" class="tw:ml-4 tw:size-4 tw:flex-none tw:self-center tw:text-ink-2" aria-hidden="true" />
+          <Icon
+            name="material-symbols:search"
+            class="tw:flex-none tw:self-center tw:text-ink-2 tw:transition-all tw:duration-200"
+            :class="compact ? 'tw:ml-3 tw:size-[15px]' : 'tw:ml-4 tw:size-4'"
+            aria-hidden="true"
+          />
           <input
             :id="inputId"
             ref="input"
@@ -125,33 +150,46 @@ const select = () => { close(); input.value?.blur() }
             :aria-controls="open ? listboxId : undefined"
             :aria-activedescendant="activeId"
             placeholder="Cari template, UI kit, source code, dan lainnya…"
-            class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:px-3.5 tw:py-[13px] tw:font-sans tw:text-[14.5px] tw:font-medium tw:outline-none"
+            class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:font-sans tw:font-medium tw:outline-none tw:transition-all tw:duration-200"
+            :class="compact ? 'tw:px-2.5 tw:py-[8px] tw:text-[13px]' : 'tw:px-3.5 tw:py-[13px] tw:text-[14.5px]'"
             @keydown="onKey"
           >
-          <button v-if="q" type="button" aria-label="Hapus kata kunci" class="tw:min-h-11 tw:cursor-pointer tw:border-0 tw:bg-transparent tw:px-3 tw:font-sans tw:text-base tw:font-semibold tw:text-ink-2" @click="clear"><Icon name="material-symbols:close" class="tw:size-[18px]" aria-hidden="true" /></button>
-          <button type="submit" class="ui-still tw:flex tw:min-h-12 tw:cursor-pointer tw:items-center tw:gap-[7px] tw:border-0 tw:bg-brand tw:px-[22px] tw:font-sans tw:text-[13.5px] tw:font-bold tw:text-white">
-            <Icon name="material-symbols:search" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />Cari
+          <button v-if="q" type="button" aria-label="Hapus kata kunci" class="tw:cursor-pointer tw:border-0 tw:bg-transparent tw:px-2.5 tw:font-sans tw:text-base tw:font-semibold tw:text-ink-2" :class="compact ? 'tw:min-h-9' : 'tw:min-h-11'" @click="clear"><Icon name="material-symbols:close" class="tw:size-[18px]" aria-hidden="true" /></button>
+          <button
+            type="submit"
+            class="ui-still tw:flex tw:cursor-pointer tw:items-center tw:gap-[6px] tw:border-0 tw:bg-brand tw:font-sans tw:font-bold tw:text-white tw:transition-all tw:duration-200"
+            :class="compact ? 'tw:min-h-[38px] tw:px-4 tw:text-[12.5px]' : 'tw:min-h-12 tw:px-[22px] tw:text-[13.5px]'"
+          >
+            <Icon name="material-symbols:search" class="tw:shrink-0 tw:transition-all tw:duration-200" :class="compact ? 'tw:size-4' : 'tw:size-[18px]'" aria-hidden="true" />Cari
           </button>
         </form>
         <LayoutSearchSuggest v-if="open" ref="suggest" :query="q" :listbox-id="listboxId" :active-index="active" @select="select" />
       </div>
 
-      <div class="tw:flex tw:items-center tw:gap-3.5">
-        <NuxtLink to="/cart" class="tw:flex tw:min-h-11 tw:flex-col tw:items-center tw:justify-center tw:gap-0.5 tw:text-[11px] tw:font-semibold tw:text-[#44443f] tw:no-underline tw:hover:text-brand">
+      <div class="tw:flex tw:items-center tw:transition-all tw:duration-200" :class="compact ? 'tw:gap-2.5' : 'tw:gap-3.5'">
+        <NuxtLink
+          to="/cart"
+          class="tw:flex tw:flex-col tw:items-center tw:justify-center tw:gap-0.5 tw:font-semibold tw:text-[#44443f] tw:no-underline tw:transition-all tw:duration-200 tw:hover:text-brand"
+          :class="compact ? 'tw:min-h-9 tw:text-[10px]' : 'tw:min-h-11 tw:text-[11px]'"
+        >
           <span class="tw:relative tw:flex">
-            <Icon name="material-symbols:shopping-cart-outline" class="tw:size-[22px]" aria-hidden="true" />
+            <Icon name="material-symbols:shopping-cart-outline" class="tw:transition-all tw:duration-200" :class="compact ? 'tw:size-[19px]' : 'tw:size-[22px]'" aria-hidden="true" />
             <span v-if="cart.count > 0" aria-hidden="true" class="tw:absolute tw:-top-1.5 tw:-right-2.5 tw:grid tw:h-4 tw:min-w-4 tw:place-items-center tw:rounded-full tw:bg-brand tw:px-1 tw:font-sans tw:text-[10px] tw:leading-none tw:font-bold tw:text-white">{{ cart.count }}</span>
           </span>
           Keranjang<span v-if="cart.count > 0" class="tw:sr-only"> ({{ cart.count }} produk)</span>
         </NuxtLink>
 
-        <div v-if="!auth.ready" aria-hidden="true" class="tw:h-11 tw:w-[112px] tw:animate-pulse tw:rounded-[12px] tw:bg-[#f0f0f2]" />
+        <div v-if="!auth.ready" aria-hidden="true" class="tw:w-[112px] tw:animate-pulse tw:rounded-[12px] tw:bg-[#f0f0f2]" :class="compact ? 'tw:h-9' : 'tw:h-11'" />
         <template v-else-if="auth.isLoggedIn">
-          <NuxtLink to="/topup" class="tw:flex tw:min-h-11 tw:items-center tw:gap-[9px] tw:rounded-[10px] tw:border-[1.5px] tw:border-solid tw:border-[#e8f0ff] tw:bg-[#f5f9ff] tw:px-3 tw:py-1.5 tw:text-inherit tw:no-underline tw:hover:text-brand">
-            <img src="/icoinz.svg" alt="" aria-hidden="true" class="tw:size-[26px] tw:shrink-0">
+          <NuxtLink
+            to="/topup"
+            class="tw:flex tw:items-center tw:rounded-[10px] tw:border-[1.5px] tw:border-solid tw:border-[#e8f0ff] tw:bg-[#f5f9ff] tw:text-inherit tw:no-underline tw:transition-all tw:duration-200 tw:hover:text-brand"
+            :class="compact ? 'tw:min-h-9 tw:gap-2 tw:px-2.5 tw:py-1' : 'tw:min-h-11 tw:gap-[9px] tw:px-3 tw:py-1.5'"
+          >
+            <img src="/icoinz.svg" alt="" aria-hidden="true" class="tw:shrink-0 tw:transition-all tw:duration-200" :class="compact ? 'tw:size-5' : 'tw:size-[26px]'">
             <span class="tw:flex tw:flex-col tw:leading-[1.15]">
-              <span class="tw:font-mono tw:text-[9.5px] tw:font-semibold tw:tracking-[.06em] tw:text-brand">ICOINZ</span>
-              <span class="tw:font-sans tw:text-[13px] tw:font-bold"><span class="tw:sr-only">Saldo </span>{{ number(wallet.balance) }}</span>
+              <span class="tw:font-mono tw:font-semibold tw:tracking-[.06em] tw:text-brand tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[8.5px]' : 'tw:text-[9.5px]'">ICOINZ</span>
+              <span class="tw:font-sans tw:font-bold tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[12px]' : 'tw:text-[13px]'"><span class="tw:sr-only">Saldo </span>{{ number(wallet.balance) }}</span>
             </span>
           </NuxtLink>
           <div ref="profileWrap" class="tw:relative">
@@ -160,13 +198,18 @@ const select = () => { close(); input.value?.blur() }
               aria-haspopup="menu"
               :aria-expanded="menuOpen"
               aria-label="Menu akun"
-              class="tw:m-0 tw:flex tw:min-h-11 tw:cursor-pointer tw:items-center tw:gap-[9px] tw:rounded-xl tw:border-0 tw:bg-transparent tw:px-2 tw:py-1 tw:text-left tw:text-inherit tw:transition-colors tw:hover:bg-[#f5f5f3] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/30 tw:focus-visible:outline-none"
+              class="tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:rounded-xl tw:border-0 tw:bg-transparent tw:px-2 tw:py-1 tw:text-left tw:text-inherit tw:transition-all tw:duration-200 tw:hover:bg-[#f5f5f3] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/30 tw:focus-visible:outline-none"
+              :class="compact ? 'tw:min-h-9 tw:gap-2' : 'tw:min-h-11 tw:gap-[9px]'"
               @click="menuOpen = !menuOpen"
             >
-              <span aria-hidden="true" class="tw:grid tw:size-[34px] tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-[#0ea5e9] tw:font-sans tw:text-sm tw:font-bold tw:text-white">{{ auth.user?.initial }}</span>
+              <span
+                aria-hidden="true"
+                class="tw:grid tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-[#0ea5e9] tw:font-sans tw:font-bold tw:text-white tw:transition-all tw:duration-200"
+                :class="compact ? 'tw:size-7 tw:text-xs' : 'tw:size-[34px] tw:text-sm'"
+              >{{ auth.user?.initial }}</span>
               <span class="tw:flex tw:flex-col tw:leading-[1.2]">
-                <span class="tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink">{{ auth.user?.name }}</span>
-                <span class="tw:font-mono tw:text-[10.5px] tw:font-medium tw:text-muted">{{ roleLabel }}</span>
+                <span class="tw:font-sans tw:font-semibold tw:text-ink tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[12px]' : 'tw:text-[13px]'">{{ auth.user?.name }}</span>
+                <span class="tw:font-mono tw:font-medium tw:text-muted tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[9.5px]' : 'tw:text-[10.5px]'">{{ roleLabel }}</span>
               </span>
               <Icon name="material-symbols:keyboard-arrow-down" class="tw:size-[18px] tw:shrink-0 tw:text-muted tw:transition-transform tw:duration-150" :class="menuOpen ? 'tw:rotate-180' : ''" aria-hidden="true" />
             </button>
@@ -263,7 +306,12 @@ const select = () => { close(); input.value?.blur() }
             </div>
           </div>
         </template>
-        <a v-else :href="auth.loginHref(route.fullPath)" class="tw:flex tw:min-h-11 tw:items-center tw:rounded-[12px] tw:bg-ink tw:px-[22px] tw:font-sans tw:text-[13.5px] tw:font-bold tw:text-white tw:no-underline tw:hover:text-white tw:hover:bg-ink-2"><Icon name="material-symbols:login" class="tw:mr-2 tw:size-[18px] tw:shrink-0" aria-hidden="true" />Masuk</a>
+        <a
+          v-else
+          :href="auth.loginHref(route.fullPath)"
+          class="tw:flex tw:items-center tw:rounded-[12px] tw:bg-ink tw:font-sans tw:font-bold tw:text-white tw:no-underline tw:transition-all tw:duration-200 tw:hover:bg-ink-2 tw:hover:text-white"
+          :class="compact ? 'tw:min-h-9 tw:px-4 tw:text-[12.5px]' : 'tw:min-h-11 tw:px-[22px] tw:text-[13.5px]'"
+        ><Icon name="material-symbols:login" class="tw:mr-2 tw:shrink-0 tw:transition-all tw:duration-200" :class="compact ? 'tw:size-4' : 'tw:size-[18px]'" aria-hidden="true" />Masuk</a>
       </div>
     </div>
   </header>

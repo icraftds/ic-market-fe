@@ -5,6 +5,10 @@
  */
 import { sellerNavItem } from '~/utils/onboardingRouting'
 
+defineProps({
+  compact: { type: Boolean, default: false }
+})
+
 const auth = useAuthStore()
 const wallet = useWalletStore()
 const cart = useCartStore()
@@ -23,7 +27,7 @@ const sellerItem = computed(() => sellerNavItem({ role: auth.role, hasStore: aut
 const links = computed(() => [
   { label: 'Beranda', to: '/', exact: true, tone: 'plain' },
   { label: 'Game-Z', to: '/game-z', tone: 'plain' },
-  ...(auth.ready ? [{ label: sellerItem.value.label, to: sellerItem.value.to, tone: 'brand' }] : []),
+  ...(auth.ready ? [{ label: sellerItem.value.label, to: sellerItem.value.to, tone: 'plain' }] : []),
   { label: 'Pesanan', to: '/orders', tone: 'plain' },
   { label: 'Voucher', to: '/vouchers', tone: 'plain' }
 ])
@@ -38,19 +42,29 @@ const hit = "tw:relative tw:after:absolute tw:after:-inset-2.5 tw:after:content-
 </script>
 
 <template>
-  <header class="tw:flex tw:flex-col tw:gap-2.5 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-surface tw:px-4 tw:pt-3 tw:pb-2.5">
+  <header
+    class="tw:flex tw:flex-col tw:border-0 tw:border-b tw:border-solid tw:border-line tw:px-4 tw:transition-all tw:duration-200"
+    :class="compact ? 'tw:gap-1.5 tw:bg-surface/95 tw:pt-2 tw:pb-1.5 tw:backdrop-blur-md' : 'tw:gap-2.5 tw:bg-surface tw:pt-3 tw:pb-2.5'"
+  >
     <div class="tw:flex tw:items-center tw:justify-between">
       <NuxtLink to="/" aria-label="IC Market" class="tw:font-display tw:text-[22px] tw:font-extrabold tw:tracking-[-0.02em] tw:text-ink tw:no-underline">
-        <img src="/logo-market.webp" alt="IC Market" width="126" height="24" class="tw:block tw:h-6 tw:w-auto">
+        <img
+          src="/logo-market.webp"
+          alt="IC Market"
+          width="126"
+          height="24"
+          class="tw:block tw:w-auto tw:transition-all tw:duration-200"
+          :class="compact ? 'tw:h-5' : 'tw:h-6'"
+        >
       </NuxtLink>
-      <span class="tw:flex tw:items-center tw:gap-3">
+      <span class="tw:flex tw:items-center tw:transition-all tw:duration-200" :class="compact ? 'tw:gap-2.5' : 'tw:gap-3'">
         <NuxtLink
           to="/topup"
           :aria-label="`Saldo iCoin ${coin}, isi saldo`"
-          class="tw:flex tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-solid tw:border-[#e8f0ff] tw:bg-[#f5f9ff] tw:px-2 tw:py-1 tw:font-sans tw:text-[11.5px] tw:font-bold tw:text-ink tw:no-underline"
-          :class="hit"
+          class="tw:flex tw:items-center tw:gap-1.5 tw:rounded-lg tw:border tw:border-solid tw:border-[#e8f0ff] tw:bg-[#f5f9ff] tw:font-sans tw:font-bold tw:text-ink tw:no-underline tw:transition-all tw:duration-200"
+          :class="[hit, compact ? 'tw:px-1.5 tw:py-0.5 tw:text-[10.5px]' : 'tw:px-2 tw:py-1 tw:text-[11.5px]']"
         >
-          <img src="/icoinz.svg" alt="" aria-hidden="true" class="tw:size-[18px] tw:shrink-0">{{ coin }}
+          <img src="/icoinz.svg" alt="" aria-hidden="true" class="tw:shrink-0 tw:transition-all tw:duration-200" :class="compact ? 'tw:size-4' : 'tw:size-[18px]'">{{ coin }}
         </NuxtLink>
         <NuxtLink
           to="/cart"
@@ -58,15 +72,15 @@ const hit = "tw:relative tw:after:absolute tw:after:-inset-2.5 tw:after:content-
           class="tw:flex tw:text-ink"
           :class="hit"
         >
-          <Icon name="material-symbols:shopping-cart-outline" class="tw:size-[22px]" aria-hidden="true" />
+          <Icon name="material-symbols:shopping-cart-outline" class="tw:transition-all tw:duration-200" :class="compact ? 'tw:size-[19px]' : 'tw:size-[22px]'" aria-hidden="true" />
         </NuxtLink>
         <button
           type="button"
           aria-label="Buka menu"
           aria-haspopup="dialog"
           :aria-expanded="ui.mobileNavOpen"
-          class="tw:m-0 tw:grid tw:size-7 tw:cursor-pointer tw:place-items-center tw:rounded-full tw:border-0 tw:bg-[#0ea5e9] tw:p-0 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:ring-offset-2 tw:focus-visible:outline-none"
-          :class="hit"
+          class="tw:m-0 tw:grid tw:cursor-pointer tw:place-items-center tw:rounded-full tw:border-0 tw:bg-[#0ea5e9] tw:p-0 tw:font-sans tw:font-bold tw:text-white tw:transition-all tw:duration-200 tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:ring-offset-2 tw:focus-visible:outline-none"
+          :class="[hit, compact ? 'tw:size-6 tw:text-[11px]' : 'tw:size-7 tw:text-xs']"
           @click="ui.toggleMobileNav()"
         >
           <span v-if="auth.ready && auth.isLoggedIn" aria-hidden="true">{{ auth.user.initial }}</span>
@@ -75,26 +89,43 @@ const hit = "tw:relative tw:after:absolute tw:after:-inset-2.5 tw:after:content-
       </span>
     </div>
 
-    <form role="search" class="tw:m-0 tw:flex tw:min-h-11 tw:overflow-hidden tw:rounded-xl tw:border-[1.5px] tw:border-solid tw:border-[#e8e8e8] tw:bg-[#f5f5f7]" @submit.prevent="submit">
+    <form
+      role="search"
+      class="tw:m-0 tw:flex tw:overflow-hidden tw:border-[1.5px] tw:border-solid tw:border-[#e8e8e8] tw:bg-[#f5f5f7] tw:transition-all tw:duration-200"
+      :class="compact ? 'tw:min-h-9 tw:rounded-[10px]' : 'tw:min-h-11 tw:rounded-xl'"
+      @submit.prevent="submit"
+    >
       <label for="mobile-header-q" class="tw:sr-only">Cari produk</label>
       <input
         id="mobile-header-q"
         v-model="q"
         type="search"
         placeholder="Cari template, UI kit…"
-        class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:px-3 tw:py-[11px] tw:font-sans tw:text-[13.5px] tw:font-medium tw:text-ink tw:outline-none tw:placeholder:text-muted"
+        class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:px-3 tw:font-sans tw:font-medium tw:text-ink tw:outline-none tw:transition-all tw:duration-200 tw:placeholder:text-muted"
+        :class="compact ? 'tw:py-1.5 tw:text-[12.5px]' : 'tw:py-[11px] tw:text-[13.5px]'"
       >
-      <button type="submit" class="ui-still tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:border-0 tw:bg-brand tw:px-3.5 tw:font-sans tw:text-[12.5px] tw:font-bold tw:text-white tw:gap-1.5 tw:focus-visible:ring-2 tw:focus-visible:ring-inset tw:focus-visible:ring-white tw:focus-visible:outline-none"><Icon name="material-symbols:search" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Cari</button>
+      <button
+        type="submit"
+        class="ui-still tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-1.5 tw:border-0 tw:bg-brand tw:font-sans tw:font-bold tw:text-white tw:transition-all tw:duration-200 tw:focus-visible:ring-2 tw:focus-visible:ring-inset tw:focus-visible:ring-white tw:focus-visible:outline-none"
+        :class="compact ? 'tw:px-3 tw:text-[11.5px]' : 'tw:px-3.5 tw:text-[12.5px]'"
+      ><Icon name="material-symbols:search" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Cari</button>
     </form>
 
-    <nav aria-label="Navigasi utama" class="tw:flex tw:gap-1.5 tw:overflow-x-auto tw:font-sans tw:text-[12.5px] tw:font-semibold tw:whitespace-nowrap tw:[scrollbar-width:none] tw:[&::-webkit-scrollbar]:hidden">
+    <nav
+      aria-label="Navigasi utama"
+      class="tw:flex tw:gap-1.5 tw:overflow-x-auto tw:font-sans tw:font-semibold tw:whitespace-nowrap tw:transition-all tw:duration-200 tw:[scrollbar-width:none] tw:[&::-webkit-scrollbar]:hidden"
+      :class="compact ? 'tw:text-[11.5px]' : 'tw:text-[12.5px]'"
+    >
       <NuxtLink
         v-for="l in links"
         :key="l.label"
         :to="l.to"
         :aria-current="isActive(l) ? 'page' : undefined"
-        class="tw:shrink-0 tw:rounded-lg tw:px-2.5 tw:py-[7px] tw:no-underline tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
-        :class="isActive(l) ? 'tw:bg-[#eef4ff] tw:text-brand' : l.tone === 'brand' ? 'tw:text-brand' : 'tw:text-[#44443f]'"
+        class="tw:shrink-0 tw:rounded-lg tw:no-underline tw:transition-all tw:duration-200 tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
+        :class="[
+          isActive(l) ? 'tw:bg-[#eef4ff] tw:text-brand' : l.tone === 'brand' ? 'tw:text-brand' : 'tw:text-[#44443f]',
+          compact ? 'tw:px-2 tw:py-1' : 'tw:px-2.5 tw:py-[7px]'
+        ]"
       >{{ l.label }}</NuxtLink>
     </nav>
   </header>
