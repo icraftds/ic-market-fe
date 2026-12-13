@@ -2,7 +2,7 @@
 const productApi = useProductApi()
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 
-definePageMeta({ layout: 'default', middleware: 'require-login' })
+definePageMeta({ layout: 'storefront', middleware: 'require-login' })
 
 const { session, syncSession } = useDemoAuth()
 const {
@@ -319,7 +319,7 @@ const submitReview = async () => {
 </script>
 
 <template>
-  <main class="orders-page">
+  <div class="orders-page">
     <section class="page-heading">
       <div>
         <p class="eyebrow">BUYER CENTER</p>
@@ -488,7 +488,7 @@ const submitReview = async () => {
     </div>
     
     <ApiPagination :meta="paginationMeta" :busy="pageLoading" @page="changePage" />
-  </main>
+  </div>
 </template>
 
 <style scoped>

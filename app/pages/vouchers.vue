@@ -3,7 +3,7 @@ const productApi = useProductApi()
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
-definePageMeta({ middleware: 'require-login' })
+definePageMeta({ layout: 'storefront', middleware: 'require-login' })
 
 const router = useRouter()
 const { session } = useDemoAuth()
@@ -87,7 +87,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="vouchers-page">
+  <div class="vouchers-page">
     <section class="page-heading">
       <div class="heading-content">
         <div class="eyebrow"><i class="fa-solid fa-gift"></i> REWARD & PROMO</div>
@@ -155,7 +155,7 @@ onMounted(() => {
         </div>
       </div>
     </div>
-  </main>
+  </div>
 </template>
 
 <style scoped>
