@@ -1,5 +1,5 @@
 <script setup>
-import { onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 
 const route = useRoute()
 const config = useRuntimeConfig()
@@ -12,10 +12,130 @@ const mode = ref('menu') // 'menu' | 'form' | 'sent'
 const submitting = ref(false)
 const errorMsg = ref('')
 const wrap = ref(null)
+const fabBtn = ref(null)
 const fileInput = ref(null)
 const attachmentFile = ref(null)
 const attachmentPreview = ref('')
 const MAX_ATTACHMENT_BYTES = 1024 * 1024 // 1 MB
+
+// Page-aware default placement + free drag (mouse & touch)
+const vw = ref(1280)
+const vh = ref(800)
+const customPos = ref(null) // { left, top } when user drags on current page
+const dragging = ref(false)
+let dragState = null
+let suppressNextClick = false
+
+const defaultOffset = computed(() => {
+  const path = route.path || '/'
+  if (vw.value < 1024) {
+    if (/^\/product\//.test(path)) return { right: 14, bottom: 98 }
+    if (/^\/seller(\/|$)/.test(path)) return { right: 14, bottom: 92 }
+    if (/^\/(cart|checkout|topup)(\/|$)/.test(path)) return { right: 14, bottom: 86 }
+    return { right: 14, bottom: 18 }
+  }
+  return { right: 20, bottom: 20 }
+})
+
+const fabSize = () => {
+  const rect = fabBtn.value?.getBoundingClientRect()
+  if (rect && rect.width > 0 && rect.height > 0) return { w: rect.width, h: rect.height }
+  return vw.value < 640 ? { w: 48, h: 48 } : { w: 124, h: 48 }
+}
+
+const clampPos = (left, top) => {
+  const { w, h } = fabSize()
+  const maxLeft = Math.max(12, vw.value - w - 12)
+  const maxTop = Math.max(64, vh.value - h - 12)
+  return {
+    left: Math.round(Math.min(maxLeft, Math.max(12, left))),
+    top: Math.round(Math.min(maxTop, Math.max(64, top)))
+  }
+}
+
+const fabAnchor = computed(() => {
+  if (customPos.value) return customPos.value
+  const { w, h } = fabSize()
+  return {
+    left: Math.max(12, vw.value - w - defaultOffset.value.right),
+    top: Math.max(64, vh.value - h - defaultOffset.value.bottom)
+  }
+})
+
+const fabStyle = computed(() => {
+  if (customPos.value) {
+    return { left: `${customPos.value.left}px`, top: `${customPos.value.top}px`, right: 'auto', bottom: 'auto' }
+  }
+  return { right: `${defaultOffset.value.right}px`, bottom: `${defaultOffset.value.bottom}px`, left: 'auto', top: 'auto' }
+})
+
+const dialogStyle = computed(() => {
+  const dialogW = Math.min(344, vw.value - 24)
+  const { w, h } = fabSize()
+  const anchor = fabAnchor.value
+  const centerX = anchor.left + w / 2
+  const left = centerX > vw.value / 2
+    ? Math.max(12, Math.min(vw.value - dialogW - 12, anchor.left + w - dialogW))
+    : Math.max(12, Math.min(vw.value - dialogW - 12, anchor.left))
+
+  const openBelow = anchor.top < vh.value * 0.42
+  if (openBelow) {
+    return { left: `${Math.round(left)}px`, top: `${Math.round(anchor.top + h + 10)}px`, bottom: 'auto' }
+  }
+  const bottom = Math.max(12, vh.value - anchor.top + 10)
+  return { left: `${Math.round(left)}px`, bottom: `${Math.round(bottom)}px`, top: 'auto' }
+})
+
+const onFabPointerDown = (e) => {
+  if (e.button !== undefined && e.button !== 0) return
+  const rect = fabBtn.value?.getBoundingClientRect()
+  if (!rect) return
+  dragState = {
+    pointerId: e.pointerId,
+    startX: e.clientX,
+    startY: e.clientY,
+    origLeft: rect.left,
+    origTop: rect.top,
+    moved: false
+  }
+  fabBtn.value?.setPointerCapture?.(e.pointerId)
+}
+
+const onFabPointerMove = (e) => {
+  if (!dragState || e.pointerId !== dragState.pointerId) return
+  const dx = e.clientX - dragState.startX
+  const dy = e.clientY - dragState.startY
+  if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+    dragState.moved = true
+    dragging.value = true
+  }
+  if (dragState.moved) {
+    customPos.value = clampPos(dragState.origLeft + dx, dragState.origTop + dy)
+  }
+}
+
+const onFabPointerEnd = (e) => {
+  if (!dragState || e.pointerId !== dragState.pointerId) return
+  if (dragState.moved) suppressNextClick = true
+  fabBtn.value?.releasePointerCapture?.(e.pointerId)
+  dragState = null
+  dragging.value = false
+}
+
+const onFabClick = () => {
+  if (suppressNextClick) {
+    suppressNextClick = false
+    return
+  }
+  open.value = !open.value
+}
+
+const syncViewport = () => {
+  if (typeof window === 'undefined') return
+  vw.value = window.innerWidth
+  vh.value = window.innerHeight
+  if (customPos.value) customPos.value = clampPos(customPos.value.left, customPos.value.top)
+}
 
 const categories = [
   { value: 'topup', label: 'Top Up iCoin-Z' },
@@ -150,17 +270,23 @@ const onKey = (e) => {
   if (e.key === 'Escape' && open.value) open.value = false
 }
 
-watch(() => route.fullPath, () => { open.value = false })
+watch(() => route.fullPath, () => {
+  open.value = false
+  customPos.value = null
+})
 watch(open, (v) => {
   if (!v && mode.value === 'sent') mode.value = 'menu'
   if (v) prefillUser()
 })
 
 onMounted(() => {
+  syncViewport()
+  window.addEventListener('resize', syncViewport, { passive: true })
   document.addEventListener('click', onDocClick)
   document.addEventListener('keydown', onKey)
 })
 onBeforeUnmount(() => {
+  window.removeEventListener('resize', syncViewport)
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKey)
   clearAttachment()
@@ -170,12 +296,13 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
 </script>
 
 <template>
-  <div ref="wrap" class="tw:fixed tw:right-5 tw:bottom-5 tw:z-40 tw:flex tw:flex-col tw:items-end tw:gap-2.5">
+  <div ref="wrap">
     <div
       v-if="open"
       role="dialog"
       aria-label="Pusat Dukungan"
-      class="tw:w-[344px] tw:max-w-[calc(100vw-32px)] tw:overflow-visible tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-pop"
+      :style="dialogStyle"
+      class="tw:fixed tw:z-[45] tw:w-[344px] tw:max-w-[calc(100vw-24px)] tw:overflow-visible tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-pop"
       @click.stop
     >
       <!-- Header -->
@@ -365,14 +492,22 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
     </div>
 
     <button
+      ref="fabBtn"
       type="button"
+      :style="fabStyle"
       :aria-expanded="open"
-      aria-label="Buka dukungan"
-      class="tw:m-0 tw:inline-flex tw:min-h-12 tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-full tw:border-0 tw:bg-brand tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:shadow-[0_10px_28px_rgba(15,102,234,0.38)] tw:transition-all tw:hover:-translate-y-0.5 tw:hover:bg-[#1d4ed8] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/40 tw:focus-visible:outline-none"
-      @click.stop="open = !open"
+      aria-label="Buka dukungan (bisa digeser)"
+      title="Dukungan · Geser untuk memindahkan posisi"
+      class="tw:fixed tw:z-[45] tw:m-0 tw:inline-flex tw:size-12 tw:touch-none tw:select-none tw:items-center tw:justify-center tw:gap-2 tw:rounded-full tw:border-0 tw:bg-brand tw:px-0 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:shadow-[0_10px_28px_rgba(15,102,234,0.38)] tw:transition-[background-color,box-shadow,transform] tw:hover:bg-[#1d4ed8] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/40 tw:focus-visible:outline-none tw:sm:h-12 tw:sm:w-auto tw:sm:px-4"
+      :class="dragging ? 'tw:cursor-grabbing tw:scale-105 tw:shadow-[0_14px_34px_rgba(15,102,234,0.5)]' : 'tw:cursor-grab'"
+      @pointerdown="onFabPointerDown"
+      @pointermove="onFabPointerMove"
+      @pointerup="onFabPointerEnd"
+      @pointercancel="onFabPointerEnd"
+      @click.stop="onFabClick"
     >
       <Icon :name="open ? 'material-symbols:close' : 'material-symbols:support-agent'" class="tw:size-5 tw:shrink-0" aria-hidden="true" />
-      <span>{{ open ? 'Tutup' : 'Dukungan' }}</span>
+      <span class="tw:hidden tw:sm:inline">{{ open ? 'Tutup' : 'Dukungan' }}</span>
     </button>
   </div>
 </template>
