@@ -61,22 +61,28 @@ function sendAnother() {
 </script>
 
 <template>
-  <section id="konsultasi" class="tw:mx-auto tw:max-w-shop tw:px-4 tw:pt-14 tw:pb-[72px] tw:lg:px-6">
-    <div class="tw:rounded-[22px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-[30px]">
+  <section id="konsultasi" class="tw:mx-auto tw:max-w-shop tw:px-4 tw:pt-16 tw:pb-[76px] tw:lg:px-6">
+    <div class="tw:overflow-hidden tw:rounded-[24px] tw:border tw:border-solid tw:border-[#dbeafe] tw:bg-gradient-to-br tw:from-[#f5f9ff] tw:via-surface tw:to-surface tw:p-7 tw:shadow-[0_12px_34px_rgba(15,102,234,0.08)] tw:md:p-8">
       <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-5">
-        <div>
-          <p class="tw:m-0 tw:font-display tw:text-2xl tw:font-extrabold">Masih bingung pilih paket?</p>
-          <p class="tw:mt-1.5 tw:mb-0 tw:font-sans tw:text-[14.5px] tw:text-ink-2">Ceritakan project kamu, kami bantu pilihkan paket yang pas.</p>
+        <div class="tw:flex tw:items-start tw:gap-4">
+          <span class="tw:grid tw:size-12 tw:shrink-0 tw:place-items-center tw:rounded-2xl tw:bg-brand tw:text-white tw:shadow-[0_8px_18px_rgba(15,102,234,0.28)]">
+            <Icon name="material-symbols:support-agent" class="tw:size-6" aria-hidden="true" />
+          </span>
+          <div>
+            <span class="tw:font-mono tw:text-[11px] tw:font-bold tw:tracking-[0.08em] tw:text-brand tw:uppercase">Konsultasi Gratis</span>
+            <p class="tw:m-0 tw:mt-0.5 tw:font-display tw:text-2xl tw:font-extrabold tw:text-ink">Masih bingung pilih paket?</p>
+            <p class="tw:mt-1 tw:mb-0 tw:font-sans tw:text-[14.5px] tw:text-ink-2">Ceritakan stack &amp; kebutuhan project kamu, tim kami bantu pilihkan paket yang paling pas.</p>
+          </div>
         </div>
         <button
           type="button"
           :aria-expanded="open ? 'true' : 'false'"
           aria-controls="hosting-consult-form"
-          class="tw:m-0 tw:flex tw:min-h-[50px] tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-xl tw:border-0 tw:bg-ink tw:px-[22px] tw:font-sans tw:text-[14.5px] tw:font-bold tw:text-white tw:hover:bg-ink-2 tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/40 tw:focus-visible:outline-none"
+          class="tw:m-0 tw:flex tw:min-h-[50px] tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-xl tw:border-0 tw:bg-ink tw:px-6 tw:font-sans tw:text-[14.5px] tw:font-bold tw:text-white tw:shadow-[0_8px_20px_rgba(15,23,42,0.14)] tw:transition-colors tw:hover:bg-ink-2 tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/40 tw:focus-visible:outline-none"
           @click="toggleForm"
         >
-          <Icon name="material-symbols:support-agent" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />
-          {{ open ? 'Tutup form' : 'Konsultasi gratis' }}
+          <Icon :name="open ? 'material-symbols:close' : 'material-symbols:chat-outline'" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />
+          {{ open ? 'Tutup form' : 'Mulai konsultasi' }}
         </button>
       </div>
 

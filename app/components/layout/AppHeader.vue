@@ -4,13 +4,45 @@
  * Belum login: tautan Masuk menggantikan dompet & profil (gaya tombol ink dari V2Auth).
  * Baris kedua: <AppNav />.
  */
-import { computed, ref, useId, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from 'vue'
 import { number } from '~/utils/format'
 
+const config = useRuntimeConfig()
 const route = useRoute()
 const auth = useAuthStore()
 const wallet = useWalletStore()
 const cart = useCartStore()
+
+const menuOpen = ref(false)
+const profileWrap = ref(null)
+
+const closeMenu = () => { menuOpen.value = false }
+const onDocClick = (e) => {
+  if (menuOpen.value && profileWrap.value && !profileWrap.value.contains(e.target)) {
+    menuOpen.value = false
+  }
+}
+const onDocKeydown = (e) => {
+  if (e.key === 'Escape' && menuOpen.value) menuOpen.value = false
+}
+watch(() => route.fullPath, closeMenu)
+
+onMounted(() => {
+  document.addEventListener('click', onDocClick)
+  document.addEventListener('keydown', onDocKeydown)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocClick)
+  document.removeEventListener('keydown', onDocKeydown)
+})
+
+const handleLogout = async () => {
+  menuOpen.value = false
+  await auth.logout()
+  await navigateTo('/')
+}
+
+const ddItemCls = 'tw:flex tw:w-full tw:items-center tw:gap-2.5 tw:rounded-lg tw:px-3 tw:py-2 tw:font-sans tw:text-[13px] tw:font-medium tw:text-[#33332f] tw:no-underline tw:transition-colors tw:hover:bg-[#f4f4f1] tw:hover:text-ink'
 
 const uid = useId()
 const inputId = `q-${uid}`
@@ -122,13 +154,114 @@ const select = () => { close(); input.value?.blur() }
               <span class="tw:font-sans tw:text-[13px] tw:font-bold"><span class="tw:sr-only">Saldo </span>{{ number(wallet.balance) }}</span>
             </span>
           </NuxtLink>
-          <NuxtLink :to="auth.isSeller ? '/seller' : '/orders'" class="tw:flex tw:min-h-11 tw:items-center tw:gap-[9px] tw:text-inherit tw:no-underline tw:hover:text-brand">
-            <span aria-hidden="true" class="tw:grid tw:size-[34px] tw:place-items-center tw:rounded-full tw:bg-[#0ea5e9] tw:font-sans tw:text-sm tw:font-bold tw:text-white">{{ auth.user?.initial }}</span>
-            <span class="tw:flex tw:flex-col tw:leading-[1.2]">
-              <span class="tw:font-sans tw:text-[13px] tw:font-semibold">{{ auth.user?.name }}</span>
-              <span class="tw:font-mono tw:text-[10.5px] tw:font-medium tw:text-muted">{{ roleLabel }}</span>
-            </span>
-          </NuxtLink>
+          <div ref="profileWrap" class="tw:relative">
+            <button
+              type="button"
+              aria-haspopup="menu"
+              :aria-expanded="menuOpen"
+              aria-label="Menu akun"
+              class="tw:m-0 tw:flex tw:min-h-11 tw:cursor-pointer tw:items-center tw:gap-[9px] tw:rounded-xl tw:border-0 tw:bg-transparent tw:px-2 tw:py-1 tw:text-left tw:text-inherit tw:transition-colors tw:hover:bg-[#f5f5f3] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/30 tw:focus-visible:outline-none"
+              @click="menuOpen = !menuOpen"
+            >
+              <span aria-hidden="true" class="tw:grid tw:size-[34px] tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-[#0ea5e9] tw:font-sans tw:text-sm tw:font-bold tw:text-white">{{ auth.user?.initial }}</span>
+              <span class="tw:flex tw:flex-col tw:leading-[1.2]">
+                <span class="tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink">{{ auth.user?.name }}</span>
+                <span class="tw:font-mono tw:text-[10.5px] tw:font-medium tw:text-muted">{{ roleLabel }}</span>
+              </span>
+              <Icon name="material-symbols:keyboard-arrow-down" class="tw:size-[18px] tw:shrink-0 tw:text-muted tw:transition-transform tw:duration-150" :class="menuOpen ? 'tw:rotate-180' : ''" aria-hidden="true" />
+            </button>
+
+            <div
+              v-if="menuOpen"
+              role="menu"
+              class="tw:absolute tw:top-full tw:right-0 tw:z-50 tw:mt-2 tw:w-64 tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-pop"
+            >
+              <div class="tw:flex tw:items-center tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-[#f8f9fb] tw:px-4 tw:py-3.5">
+                <span aria-hidden="true" class="tw:grid tw:size-9 tw:shrink-0 tw:place-items-center tw:rounded-full tw:bg-[#0ea5e9] tw:font-sans tw:text-sm tw:font-bold tw:text-white">{{ auth.user?.initial }}</span>
+                <div class="tw:min-w-0">
+                  <div class="tw:truncate tw:font-sans tw:text-[13.5px] tw:font-bold tw:text-ink">{{ auth.user?.name }}</div>
+                  <div class="tw:truncate tw:font-sans tw:text-[11.5px] tw:text-muted">{{ auth.user?.email || roleLabel }}</div>
+                </div>
+              </div>
+
+              <div class="tw:flex tw:flex-col tw:gap-0.5 tw:p-2">
+                <template v-if="auth.role === 'buyer' || auth.role === 'seller'">
+                  <NuxtLink to="/orders" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:package-2-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Pesanan Saya</span>
+                  </NuxtLink>
+                  <NuxtLink to="/vouchers" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:confirmation-number-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Voucher Saya</span>
+                  </NuxtLink>
+                </template>
+
+                <template v-if="auth.isSeller">
+                  <NuxtLink to="/seller" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:monitoring" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Dashboard Seller</span>
+                  </NuxtLink>
+                  <NuxtLink to="/seller/products" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:inventory-2-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Produk Saya</span>
+                  </NuxtLink>
+                  <NuxtLink to="/seller/orders" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:receipt-long-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Pesanan Masuk</span>
+                  </NuxtLink>
+                </template>
+
+                <template v-if="auth.role === 'admin'">
+                  <NuxtLink to="/admin/onboardings" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:fact-check-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Onboarding</span>
+                  </NuxtLink>
+                  <NuxtLink to="/admin/stores" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:storefront-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Toko</span>
+                  </NuxtLink>
+                  <NuxtLink to="/admin/products" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:inventory-2-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Produk</span>
+                  </NuxtLink>
+                  <NuxtLink to="/admin/orders" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:receipt-long-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Pesanan</span>
+                  </NuxtLink>
+                  <NuxtLink to="/admin/reviews" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:star-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Ulasan</span>
+                  </NuxtLink>
+                  <NuxtLink to="/admin/payouts" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:account-balance-wallet-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Payouts</span>
+                  </NuxtLink>
+                </template>
+
+                <div class="tw:my-1 tw:h-px tw:bg-[#efefea]" />
+
+                <NuxtLink to="/topup" role="menuitem" class="tw:flex tw:w-full tw:items-center tw:gap-2.5 tw:rounded-lg tw:px-3 tw:py-2 tw:font-sans tw:text-[13px] tw:font-semibold tw:text-brand tw:no-underline tw:transition-colors tw:hover:bg-[#eef4ff]" @click="closeMenu">
+                  <img src="/icoinz.svg" alt="" aria-hidden="true" class="tw:size-[18px] tw:shrink-0">
+                  <span>Top Up iCoinZ</span>
+                </NuxtLink>
+                <NuxtLink to="/profile" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                  <Icon name="material-symbols:account-circle-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                  <span>Profil Saya</span>
+                </NuxtLink>
+
+                <div class="tw:my-1 tw:h-px tw:bg-[#efefea]" />
+
+                <button type="button" role="menuitem" class="tw:m-0 tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-lg tw:border-0 tw:bg-transparent tw:px-3 tw:py-2 tw:text-left tw:font-sans tw:text-[13px] tw:font-semibold tw:text-bad tw:transition-colors tw:hover:bg-[#fef2f2]" @click="handleLogout">
+                  <Icon name="material-symbols:logout" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />
+                  <span>Keluar</span>
+                </button>
+                <a v-if="config.public.ssoEnabled && config.public.ssoGlobalLogoutEnabled" href="https://auth.icraftds.id/logout" role="menuitem" class="tw:flex tw:w-full tw:items-center tw:gap-2.5 tw:rounded-lg tw:px-3 tw:py-2 tw:font-sans tw:text-[12.5px] tw:font-medium tw:text-bad tw:no-underline tw:transition-colors tw:hover:bg-[#fef2f2]">
+                  <Icon name="material-symbols:logout" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />
+                  <span>Keluar dari semua aplikasi</span>
+                </a>
+              </div>
+            </div>
+          </div>
         </template>
         <a v-else :href="auth.loginHref(route.fullPath)" class="tw:flex tw:min-h-11 tw:items-center tw:rounded-[12px] tw:bg-ink tw:px-[22px] tw:font-sans tw:text-[13.5px] tw:font-bold tw:text-white tw:no-underline tw:hover:text-white tw:hover:bg-ink-2"><Icon name="material-symbols:login" class="tw:mr-2 tw:size-[18px] tw:shrink-0" aria-hidden="true" />Masuk</a>
       </div>

@@ -6,7 +6,7 @@ import { securityHeaders } from './server/utils/securityHeaders.js'
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: true },
-  modules: ['@pinia/nuxt', '@nuxt/icon'],
+  modules: ['@pinia/nuxt', '@nuxt/icon', '@vercel/analytics/nuxt'],
   icon: { serverBundle: 'local', clientBundle: { scan: true } },
   
   css: [
@@ -61,6 +61,7 @@ export default defineNuxtConfig({
   routeRules: {
     '/cart': { ssr: false },
     '/checkout': { ssr: false },
+    '/topup': { ssr: false },
     '/seller/**': { ssr: false },
     '/seller/register': { ssr: true },
     '/akun/**': { ssr: false },
