@@ -834,13 +834,13 @@ const handleOpenQris = () => {
     <Teleport to="body">
       <div v-if="showQrisModal" class="tw:fixed tw:inset-0 tw:z-[9990] tw:flex tw:items-center tw:justify-center tw:overflow-hidden tw:overscroll-contain tw:bg-[#0b1220]/70 tw:p-3 tw:backdrop-blur-sm tw:sm:p-5" @click.self="closeQrisModal">
         <div
-          class="tw:flex tw:max-h-[92vh] tw:w-full tw:flex-col tw:overflow-hidden tw:rounded-[24px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-[0_24px_60px_rgba(15,23,42,0.35)]"
-          :class="qrisString ? 'tw:max-w-[480px]' : 'tw:max-w-[820px]'"
+          class="tw:flex tw:w-full tw:flex-col tw:overflow-hidden tw:rounded-[24px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-[0_24px_60px_rgba(15,23,42,0.35)]"
+          :class="qrisString ? 'tw:max-h-[92vh] tw:max-w-[480px]' : 'tw:h-[92vh] tw:max-w-[820px]'"
         >
           <!-- Modal Header -->
-          <div class="tw:flex tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-[#f8fafc] tw:px-5 tw:py-4">
+          <div class="tw:flex tw:shrink-0 tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:bg-[#f8fafc] tw:px-5 tw:py-3.5">
             <div class="tw:flex tw:items-center tw:gap-3">
-              <span class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-brand tw:text-white">
+              <span class="tw:grid tw:size-9 tw:shrink-0 tw:place-items-center tw:rounded-xl tw:bg-brand tw:text-white">
                 <Icon name="material-symbols:verified-user-outline" class="tw:size-5" aria-hidden="true" />
               </span>
               <div>
@@ -877,10 +877,10 @@ const handleOpenQris = () => {
           </div>
 
           <!-- Compact Payment Summary Strip -->
-          <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:bg-white tw:px-5 tw:py-3">
+          <div class="tw:flex tw:shrink-0 tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-b tw:border-solid tw:border-[#efefea] tw:bg-white tw:px-5 tw:py-2.5">
             <div>
               <div class="tw:font-sans tw:text-[11px] tw:font-semibold tw:text-muted">Total Tagihan</div>
-              <div class="tw:font-display tw:text-xl tw:font-extrabold tw:text-ink">Rp {{ formatCoin(topupPriceForAmount(topupAmount)) }}</div>
+              <div class="tw:font-display tw:text-lg tw:font-extrabold tw:text-ink">Rp {{ formatCoin(topupPriceForAmount(topupAmount)) }}</div>
             </div>
             <div class="tw:text-right">
               <div class="tw:font-sans tw:text-[11px] tw:font-semibold tw:text-muted">Saldo Diterima</div>
@@ -891,8 +891,11 @@ const handleOpenQris = () => {
             </div>
           </div>
 
-          <!-- Modal Body -->
-          <div class="tw:flex-1 tw:overflow-y-auto tw:overscroll-contain tw:bg-[#f8fafc] tw:p-4 tw:sm:p-5">
+          <!-- Modal Body (only iframe scrolls when embedded payment is active) -->
+          <div
+            class="tw:min-h-0 tw:flex-1"
+            :class="qrisString ? 'tw:overflow-y-auto tw:overscroll-contain tw:bg-[#f8fafc] tw:p-4 tw:sm:p-5' : 'tw:overflow-hidden tw:bg-white'"
+          >
             <!-- Direct QRIS -->
             <template v-if="qrisString">
               <div class="tw:flex tw:flex-col tw:items-center tw:text-center">
@@ -907,65 +910,64 @@ const handleOpenQris = () => {
             </template>
 
             <!-- Embedded Payment Checkout in Modal -->
-            <template v-else-if="qrisUrl">
-              <div class="tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-white tw:shadow-sm">
-                <iframe
-                  :src="qrisUrl"
-                  title="Halaman Pembayaran"
-                  class="tw:block tw:h-[520px] tw:w-full tw:border-0"
-                  allow="payment *"
-                  referrerpolicy="no-referrer-when-downgrade"
-                />
-              </div>
-
-              <div class="tw:mt-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:rounded-xl tw:border tw:border-solid tw:border-[#e2e8f0] tw:bg-white tw:px-3.5 tw:py-2.5">
-                <span class="tw:font-sans tw:text-xs tw:text-muted">Halaman pembayaran tidak termuat atau butuh verifikasi bank?</span>
-                <div class="tw:flex tw:flex-wrap tw:gap-2">
-                  <button
-                    type="button"
-                    class="tw:m-0 tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-lg tw:border tw:border-solid tw:border-line tw:bg-[#f8fafc] tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-ink tw:hover:border-brand tw:hover:text-brand"
-                    @click="openInNewTab"
-                  >
-                    <Icon name="material-symbols:open-in-new" class="tw:size-3.5" aria-hidden="true" />
-                    Buka di Tab Baru
-                  </button>
-                  <button
-                    type="button"
-                    class="tw:m-0 tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-lg tw:border-0 tw:bg-ink tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:hover:bg-ink-2"
-                    @click="goToDokuCheckout"
-                  >
-                    Buka Halaman Pembayaran
-                    <Icon name="material-symbols:arrow-forward" class="tw:size-3.5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </template>
+            <iframe
+              v-else-if="qrisUrl"
+              :src="qrisUrl"
+              title="Halaman Pembayaran"
+              class="tw:block tw:h-full tw:w-full tw:border-0"
+              allow="payment *"
+              referrerpolicy="no-referrer-when-downgrade"
+            />
           </div>
 
-          <!-- Modal Footer: Auto-detection & Actions -->
-          <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-t tw:border-solid tw:border-line tw:bg-white tw:px-5 tw:py-3.5">
-            <div class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-xs tw:font-semibold tw:text-[#166534]">
-              <span class="tw:size-2.5 tw:animate-pulse tw:rounded-full tw:bg-[#22c55e]" />
-              <span>Otomatis mendeteksi pembayaran masuk...</span>
+          <!-- Modal Footer: Fallback Links + Auto-detection & Actions -->
+          <div class="tw:shrink-0 tw:border-0 tw:border-t tw:border-solid tw:border-line tw:bg-white">
+            <div v-if="qrisUrl && !qrisString" class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2 tw:border-0 tw:border-b tw:border-solid tw:border-[#f1f5f9] tw:bg-[#f8fafc] tw:px-5 tw:py-2">
+              <span class="tw:font-sans tw:text-[11.5px] tw:text-muted">Halaman pembayaran tidak termuat atau butuh verifikasi bank?</span>
+              <div class="tw:flex tw:flex-wrap tw:gap-1.5">
+                <button
+                  type="button"
+                  class="tw:m-0 tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-lg tw:border tw:border-solid tw:border-line tw:bg-white tw:px-2.5 tw:py-1 tw:font-sans tw:text-[11.5px] tw:font-bold tw:text-ink tw:hover:border-brand tw:hover:text-brand"
+                  @click="openInNewTab"
+                >
+                  <Icon name="material-symbols:open-in-new" class="tw:size-3.5" aria-hidden="true" />
+                  Buka di Tab Baru
+                </button>
+                <button
+                  type="button"
+                  class="tw:m-0 tw:inline-flex tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-lg tw:border-0 tw:bg-ink tw:px-2.5 tw:py-1 tw:font-sans tw:text-[11.5px] tw:font-bold tw:text-white tw:hover:bg-ink-2"
+                  @click="goToDokuCheckout"
+                >
+                  Buka Halaman Pembayaran
+                  <Icon name="material-symbols:arrow-forward" class="tw:size-3.5" aria-hidden="true" />
+                </button>
+              </div>
             </div>
-            <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
-              <button
-                type="button"
-                :disabled="isManualChecking"
-                class="tw:m-0 tw:inline-flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-1.5 tw:rounded-xl tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:px-3.5 tw:font-sans tw:text-xs tw:font-bold tw:text-brand tw:hover:bg-[#dbeafe] tw:disabled:opacity-50"
-                @click="checkPaymentManually"
-              >
-                <Icon name="material-symbols:refresh" class="tw:size-4" :class="isManualChecking ? 'tw:animate-spin' : ''" aria-hidden="true" />
-                {{ isManualChecking ? 'Memeriksa...' : 'Cek Status' }}
-              </button>
-              <button
-                v-if="!invoiceUncertain"
-                type="button"
-                class="tw:m-0 tw:inline-flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-white tw:px-3 tw:font-sans tw:text-xs tw:font-bold tw:text-ink-2 tw:hover:bg-[#f8fafc] tw:hover:text-ink"
-                @click="beginNewTopup"
-              >
-                Ganti Nominal
-              </button>
+
+            <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:px-5 tw:py-3">
+              <div class="tw:flex tw:items-center tw:gap-2 tw:font-sans tw:text-xs tw:font-semibold tw:text-[#166534]">
+                <span class="tw:size-2.5 tw:animate-pulse tw:rounded-full tw:bg-[#22c55e]" />
+                <span>Otomatis mendeteksi pembayaran masuk...</span>
+              </div>
+              <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-2">
+                <button
+                  type="button"
+                  :disabled="isManualChecking"
+                  class="tw:m-0 tw:inline-flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-1.5 tw:rounded-xl tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:px-3.5 tw:font-sans tw:text-xs tw:font-bold tw:text-brand tw:hover:bg-[#dbeafe] tw:disabled:opacity-50"
+                  @click="checkPaymentManually"
+                >
+                  <Icon name="material-symbols:refresh" class="tw:size-4" :class="isManualChecking ? 'tw:animate-spin' : ''" aria-hidden="true" />
+                  {{ isManualChecking ? 'Memeriksa...' : 'Cek Status' }}
+                </button>
+                <button
+                  v-if="!invoiceUncertain"
+                  type="button"
+                  class="tw:m-0 tw:inline-flex tw:min-h-9 tw:cursor-pointer tw:items-center tw:gap-1 tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-white tw:px-3 tw:font-sans tw:text-xs tw:font-bold tw:text-ink-2 tw:hover:bg-[#f8fafc] tw:hover:text-ink"
+                  @click="beginNewTopup"
+                >
+                  Ganti Nominal
+                </button>
+              </div>
             </div>
           </div>
         </div>
