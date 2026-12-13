@@ -17,6 +17,21 @@ const route = useRoute()
 const router = useRouter()
 
 const q = ref(typeof route.query.q === 'string' ? route.query.q : '')
+const focused = ref(false)
+const searchWrap = ref(null)
+const openSuggest = computed(() => focused.value && q.value.trim().length > 0)
+
+watch(() => route.query.q, (v) => {
+  q.value = typeof v === 'string' ? v : ''
+  focused.value = false
+})
+watch(() => route.fullPath, () => { focused.value = false })
+
+const onDocPointerDown = (e) => {
+  if (focused.value && searchWrap.value && !searchWrap.value.contains(e.target)) focused.value = false
+}
+onMounted(() => document.addEventListener('pointerdown', onDocPointerDown))
+onBeforeUnmount(() => document.removeEventListener('pointerdown', onDocPointerDown))
 const coin = computed(() => {
   const n = Number(wallet.balance) || 0
   const f = (v, d) => new Intl.NumberFormat('id-ID', { maximumFractionDigits: d }).format(v)
@@ -35,6 +50,7 @@ const isActive = (l) => (l.exact ? route.path === l.to : route.path === l.to || 
 
 function submit() {
   const term = q.value.trim()
+  focused.value = false
   router.push(term ? { path: '/cari', query: { q: term } } : '/cari')
 }
 
@@ -89,27 +105,36 @@ const hit = "tw:relative tw:after:absolute tw:after:-inset-2.5 tw:after:content-
       </span>
     </div>
 
-    <form
-      role="search"
-      class="tw:m-0 tw:flex tw:overflow-hidden tw:border-[1.5px] tw:border-solid tw:border-[#e8e8e8] tw:bg-[#f5f5f7] tw:transition-all tw:duration-200"
-      :class="compact ? 'tw:min-h-9 tw:rounded-[10px]' : 'tw:min-h-11 tw:rounded-xl'"
-      @submit.prevent="submit"
-    >
-      <label for="mobile-header-q" class="tw:sr-only">Cari produk</label>
-      <input
-        id="mobile-header-q"
-        v-model="q"
-        type="search"
-        placeholder="Cari template, UI kit…"
-        class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:px-3 tw:font-sans tw:font-medium tw:text-ink tw:outline-none tw:transition-all tw:duration-200 tw:placeholder:text-muted"
-        :class="compact ? 'tw:py-1.5 tw:text-[12.5px]' : 'tw:py-[11px] tw:text-[13.5px]'"
+    <div ref="searchWrap" class="tw:relative">
+      <form
+        role="search"
+        class="tw:m-0 tw:flex tw:overflow-hidden tw:border-[1.5px] tw:border-solid tw:bg-[#f5f5f7] tw:transition-all tw:duration-200"
+        :class="[
+          compact ? 'tw:min-h-9 tw:rounded-[10px]' : 'tw:min-h-11 tw:rounded-xl',
+          focused ? 'tw:border-brand tw:bg-surface' : 'tw:border-[#e8e8e8]'
+        ]"
+        @submit.prevent="submit"
       >
-      <button
-        type="submit"
-        class="ui-still tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-1.5 tw:border-0 tw:bg-brand tw:font-sans tw:font-bold tw:text-white tw:transition-all tw:duration-200 tw:focus-visible:ring-2 tw:focus-visible:ring-inset tw:focus-visible:ring-white tw:focus-visible:outline-none"
-        :class="compact ? 'tw:px-3 tw:text-[11.5px]' : 'tw:px-3.5 tw:text-[12.5px]'"
-      ><Icon name="material-symbols:search" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Cari</button>
-    </form>
+        <label for="mobile-header-q" class="tw:sr-only">Cari produk</label>
+        <input
+          id="mobile-header-q"
+          v-model="q"
+          type="search"
+          autocomplete="off"
+          placeholder="Cari template, UI kit…"
+          class="tw:min-w-0 tw:flex-1 tw:border-0 tw:bg-transparent tw:px-3 tw:font-sans tw:font-medium tw:text-ink tw:outline-none tw:transition-all tw:duration-200 tw:placeholder:text-muted"
+          :class="compact ? 'tw:py-1.5 tw:text-[12.5px]' : 'tw:py-[11px] tw:text-[13.5px]'"
+          @focus="focused = true"
+          @keydown.esc="focused = false"
+        >
+        <button
+          type="submit"
+          class="ui-still tw:m-0 tw:flex tw:cursor-pointer tw:items-center tw:gap-1.5 tw:border-0 tw:bg-brand tw:font-sans tw:font-bold tw:text-white tw:transition-all tw:duration-200 tw:focus-visible:ring-2 tw:focus-visible:ring-inset tw:focus-visible:ring-white tw:focus-visible:outline-none"
+          :class="compact ? 'tw:px-3 tw:text-[11.5px]' : 'tw:px-3.5 tw:text-[12.5px]'"
+        ><Icon name="material-symbols:search" class="tw:size-4 tw:shrink-0" aria-hidden="true" />Cari</button>
+      </form>
+      <LayoutSearchSuggest v-if="openSuggest" :query="q" listbox-id="saran-pencarian-mobile" @select="focused = false" />
+    </div>
 
     <nav
       aria-label="Navigasi utama"

@@ -30,11 +30,11 @@ let seq = 0
 watch(term, (t) => {
   clearTimeout(timer)
   const mine = ++seq
-  if (t.length < 2) { pending.value = false; return }
+  if (t.length < 1) { pending.value = false; return }
   pending.value = true
   timer = setTimeout(async () => {
     try { await catalog.suggest(t) } finally { if (mine === seq) pending.value = false }
-  }, 220)
+  }, 180)
 }, { immediate: true })
 onBeforeUnmount(() => { clearTimeout(timer); seq++ })
 
@@ -48,10 +48,20 @@ const empty = computed(() => !result.value.products.length && !result.value.cate
 const idx = (key) => items.value.findIndex((i) => i.key === key)
 const optId = (key) => `${props.listboxId}-${key}`
 
-const hl = (text) => {
-  const i = term.value ? text.toLowerCase().indexOf(term.value.toLowerCase()) : -1
-  if (i < 0) return { pre: text, hit: '', post: '' }
-  return { pre: text.slice(0, i), hit: text.slice(i, i + term.value.length), post: text.slice(i + term.value.length) }
+const hlParts = (text) => {
+  const s = String(text || '')
+  const tokens = term.value
+    .split(/\s+/)
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+  if (!tokens.length) return [{ text: s, hit: false }]
+  const esc = tokens.map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')
+  const re = new RegExp(`(${esc})`, 'gi')
+  return s.split(re).filter(Boolean).map((part) => ({
+    text: part,
+    hit: tokens.some((t) => part.toLowerCase() === t.toLowerCase())
+  }))
 }
 
 const tints = [
@@ -98,7 +108,7 @@ defineExpose({ items })
         <span v-else aria-hidden="true" class="tw:block tw:size-10 tw:shrink-0 tw:rounded-lg tw:border tw:border-solid tw:border-[#efefea] tw:bg-linear-to-br tw:to-bg" :class="tints[i % 6]" />
         <span class="tw:flex tw:min-w-0 tw:flex-1 tw:flex-col tw:gap-0.5">
           <span class="tw:font-mono tw:text-[10.5px] tw:font-medium tw:tracking-[.08em] tw:text-ink-2 tw:uppercase">{{ categoryName(p) }}</span>
-          <span class="tw:truncate tw:text-[13.5px] tw:font-semibold">{{ hl(p.name).pre }}<mark v-if="hl(p.name).hit" class="tw:rounded-[3px] tw:bg-[#fff1b8] tw:px-px tw:text-inherit">{{ hl(p.name).hit }}</mark>{{ hl(p.name).post }}</span>
+          <span class="tw:truncate tw:text-[13.5px] tw:font-semibold"><template v-for="(seg, idxSeg) in hlParts(p.name)" :key="idxSeg"><mark v-if="seg.hit" class="tw:rounded-[3px] tw:bg-[#fff1b8] tw:px-px tw:text-inherit">{{ seg.text }}</mark><template v-else>{{ seg.text }}</template></template></span>
         </span>
         <UiPrice :value="p.price" size="sm" />
       </NuxtLink>
@@ -119,7 +129,7 @@ defineExpose({ items })
         <span aria-hidden="true" class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-subtle">
           <Icon :name="c.icon || 'material-symbols:grid-view'" class="tw:size-4.5 tw:text-ink-2" />
         </span>
-        <span class="tw:flex-1 tw:text-[13.5px] tw:font-semibold">{{ hl(c.name).pre }}<mark v-if="hl(c.name).hit" class="tw:rounded-[3px] tw:bg-[#fff1b8] tw:px-px tw:text-inherit">{{ hl(c.name).hit }}</mark>{{ hl(c.name).post }}</span>
+        <span class="tw:flex-1 tw:text-[13.5px] tw:font-semibold"><template v-for="(seg, idxSeg) in hlParts(c.name)" :key="idxSeg"><mark v-if="seg.hit" class="tw:rounded-[3px] tw:bg-[#fff1b8] tw:px-px tw:text-inherit">{{ seg.text }}</mark><template v-else>{{ seg.text }}</template></template></span>
         <span v-if="c.count !== undefined" class="tw:font-mono tw:text-[11px] tw:font-medium tw:text-ink-2">{{ c.count }}</span>
       </NuxtLink>
     </div>
@@ -138,7 +148,7 @@ defineExpose({ items })
       >
         <span aria-hidden="true" class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-[12px] tw:bg-ink tw:font-display tw:text-lg tw:font-extrabold tw:text-white">{{ s.initial }}</span>
         <span class="tw:flex tw:flex-1 tw:flex-col">
-          <span class="tw:text-[13.5px] tw:font-bold">{{ hl(s.name).pre }}<mark v-if="hl(s.name).hit" class="tw:rounded-[3px] tw:bg-[#fff1b8] tw:px-px tw:text-inherit">{{ hl(s.name).hit }}</mark>{{ hl(s.name).post }}</span>
+          <span class="tw:text-[13.5px] tw:font-bold"><template v-for="(seg, idxSeg) in hlParts(s.name)" :key="idxSeg"><mark v-if="seg.hit" class="tw:rounded-[3px] tw:bg-[#fff1b8] tw:px-px tw:text-inherit">{{ seg.text }}</mark><template v-else>{{ seg.text }}</template></template></span>
           <span v-if="s.products !== undefined" class="tw:text-[12.5px] tw:font-normal tw:text-ink-2">{{ s.products }} produk</span>
         </span>
       </NuxtLink>

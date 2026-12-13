@@ -318,7 +318,7 @@ export const useCatalogStore = defineStore('catalog', () => {
   /** Saran header, async (klien): memuat GET /search/suggest lalu mengembalikan { products, categories, sellers }. Gagal -> kosong. */
   async function suggest(q) {
     const term = String(q ?? '').trim().toLowerCase()
-    if (term.length < (mock ? 1 : 2)) return { products: [], categories: [], sellers: [] }
+    if (term.length < 1) return { products: [], categories: [], sellers: [] }
     if (mock) return mockSuggest(term)
     if (suggestCache.value[term]) return suggestCache.value[term]
     try {
