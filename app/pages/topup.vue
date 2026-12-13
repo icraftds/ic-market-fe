@@ -1,11 +1,12 @@
 <script setup>
 const productApi = useProductApi()
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 
 definePageMeta({ layout: 'storefront', middleware: 'require-login' })
 
 const router = useRouter()
+const ui = useUiStore()
 const { session, syncSession, fetchWallet, walletBalance, walletStatus, walletHistories, walletMeta, initializeWallet, walletInitializationPending } = useDemoAuth()
 
 const isProcessing = ref(false)
@@ -315,7 +316,25 @@ const closeQrisModal = () => {
   poll.stop()
   if (qrisTimerInterval.value) clearInterval(qrisTimerInterval.value)
 }
-onUnmounted(() => { clearTimeout(successTimer); reward.dispose(); poll.dispose(); if (qrisTimerInterval.value) clearInterval(qrisTimerInterval.value) })
+const setScrollLocked = (locked) => {
+  if (typeof document === 'undefined') return
+  const val = locked ? 'hidden' : ''
+  document.documentElement.style.overflow = val
+  document.body.style.overflow = val
+}
+
+watch(
+  [showQrisModal, showTnC, showSuccessModal, showExpiredModal],
+  (states) => setScrollLocked(states.some(Boolean))
+)
+
+onUnmounted(() => {
+  setScrollLocked(false)
+  clearTimeout(successTimer)
+  reward.dispose()
+  poll.dispose()
+  if (qrisTimerInterval.value) clearInterval(qrisTimerInterval.value)
+})
 
 const startQrisTimer = () => {
   if (qrisTimerInterval.value) clearInterval(qrisTimerInterval.value)
@@ -343,7 +362,6 @@ const startQrisTimer = () => {
   qrisTimerInterval.value = setInterval(updateTimer, 1000)
 }
 
-const newTopupError = ref('')
 const isManualChecking = ref(false)
 
 const checkPaymentManually = async () => {
@@ -366,8 +384,7 @@ const beginNewTopup = () => {
     const lastTime = Number(sessionStorage.getItem('icmarket_last_new_topup_time') || '0')
     const now = Date.now()
     if (now - lastTime < 60000) {
-      newTopupError.value = 'Tunggu waktu 1 menit lagi untuk melakukan topup.'
-      setTimeout(() => { newTopupError.value = '' }, 5000)
+      ui.push({ tone: 'warn', title: 'Tunggu sebentar', message: 'Tunggu waktu 1 menit lagi untuk melakukan topup.', duration: 5000 })
       return
     }
   }
@@ -381,7 +398,6 @@ const beginNewTopup = () => {
   qrisString.value = ''
   pendingTransactionId.value = ''
   for (const suffix of ['', '_string', '_amount', '_expires_at', '_owner', '_transaction']) sessionStorage.removeItem(`icmarket_pending_qris${suffix}`)
-  newTopupError.value = ''
 }
 
 const openInNewTab = () => {
@@ -745,10 +761,6 @@ const handleOpenQris = () => {
           <span>{{ isProcessing ? 'Menyiapkan Pembayaran...' : `Bayar Rp ${formatCoin(selectedAmount.price)}` }}</span>
         </button>
 
-        <div v-if="newTopupError" class="tw:mt-3 tw:rounded-xl tw:bg-[#fef2f2] tw:px-3.5 tw:py-2.5 tw:font-sans tw:text-xs tw:font-semibold tw:text-[#b91c1c]">
-          {{ newTopupError }}
-        </div>
-
         <p class="tw:m-0 tw:mt-3.5 tw:text-center tw:font-sans tw:text-[11.5px] tw:leading-relaxed tw:text-muted">
           Dengan melanjutkan, Anda menyetujui
           <a href="#" class="tw:font-semibold tw:text-brand tw:no-underline tw:hover:underline" @click.prevent="showTnC = true">Syarat &amp; Ketentuan</a>
@@ -820,7 +832,7 @@ const handleOpenQris = () => {
 
     <!-- MODAL: PEMBAYARAN DOKU / QRIS (EMBEDDED IN-MODAL) -->
     <Teleport to="body">
-      <div v-if="showQrisModal" class="tw:fixed tw:inset-0 tw:z-[9990] tw:flex tw:items-center tw:justify-center tw:bg-[#0b1220]/70 tw:p-3 tw:backdrop-blur-sm tw:sm:p-5" @click.self="closeQrisModal">
+      <div v-if="showQrisModal" class="tw:fixed tw:inset-0 tw:z-[9990] tw:flex tw:items-center tw:justify-center tw:overflow-hidden tw:overscroll-contain tw:bg-[#0b1220]/70 tw:p-3 tw:backdrop-blur-sm tw:sm:p-5" @click.self="closeQrisModal">
         <div
           class="tw:flex tw:max-h-[92vh] tw:w-full tw:flex-col tw:overflow-hidden tw:rounded-[24px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-[0_24px_60px_rgba(15,23,42,0.35)]"
           :class="qrisString ? 'tw:max-w-[480px]' : 'tw:max-w-[820px]'"
@@ -880,7 +892,7 @@ const handleOpenQris = () => {
           </div>
 
           <!-- Modal Body -->
-          <div class="tw:flex-1 tw:overflow-y-auto tw:bg-[#f8fafc] tw:p-4 tw:sm:p-5">
+          <div class="tw:flex-1 tw:overflow-y-auto tw:overscroll-contain tw:bg-[#f8fafc] tw:p-4 tw:sm:p-5">
             <!-- Direct QRIS -->
             <template v-if="qrisString">
               <div class="tw:flex tw:flex-col tw:items-center tw:text-center">

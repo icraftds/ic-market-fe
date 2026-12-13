@@ -14,7 +14,7 @@ const positions = {
 
 <template>
   <div
-    class="tw:pointer-events-none tw:fixed tw:z-[100] tw:flex tw:w-[calc(100%-2rem)] tw:max-w-sm tw:flex-col tw:gap-2"
+    class="tw:pointer-events-none tw:fixed tw:z-[10050] tw:flex tw:w-[calc(100%-2rem)] tw:max-w-sm tw:flex-col tw:gap-2"
     :class="positions[position] || positions['bottom-right']"
     aria-live="polite"
   >

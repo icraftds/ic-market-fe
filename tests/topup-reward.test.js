@@ -59,8 +59,8 @@ test('Failed refresh remains recoverable without issuing a payment or granting a
 test('Confirmed topup fulfillment refreshes wallet, voucher list, and badge profile together', async () => {
   let refresh, profileResult = { id: 7 }, walletCalls = 0, profileCalls = 0, voucherCalls = 0
   const context = vm.createContext({
-    ref, definePageMeta() {}, computed: fn => ({ get value() { return fn() } }), onMounted() {}, onUnmounted() {},
-    useRouter: () => ({}), useRuntimeConfig: () => ({ public: { apiBase: 'https://market/api' } }),
+    ref, definePageMeta() {}, computed: fn => ({ get value() { return fn() } }), watch() {}, onMounted() {}, onUnmounted() {},
+    useRouter: () => ({}), useUiStore: () => ({ push() {} }), useRuntimeConfig: () => ({ public: { apiBase: 'https://market/api' } }),
     useAuthCredential: () => ref('bff-session'),
     useDemoAuth: () => ({ session: ref({ id: 7 }), fetchWallet: async () => { walletCalls++; return true }, syncSession: async force => { assert.equal(force, true); profileCalls++; return profileResult } }),
     useProductApi: () => async url => { assert.match(url, /my-vouchers$/); voucherCalls++; return { success: true, data: [{ code: 'T1M_TEST', type: 'flat', amount: 75000 }] } },
@@ -81,7 +81,7 @@ test('DOKU topup checkout creates invoice with selected method, stores expires_a
   let postPayload = null
   let redirectedUrl = null
   const context = vm.createContext({
-    ref, definePageMeta() {}, computed: fn => ({ get value() { return fn() } }), onMounted() {}, onUnmounted() {},
+    ref, definePageMeta() {}, computed: fn => ({ get value() { return fn() } }), watch() {}, onMounted() {}, onUnmounted() {},
     Date, Number, String, JSON, setTimeout() {}, clearTimeout() {}, setInterval() { return 1 }, clearInterval() {},
     window: { location: { set href(val) { redirectedUrl = val } }, open() {} },
     sessionStorage: {
@@ -89,7 +89,7 @@ test('DOKU topup checkout creates invoice with selected method, stores expires_a
       setItem: (k, v) => storage.set(k, String(v)),
       removeItem: k => storage.delete(k)
     },
-    useRouter: () => ({ push() {} }), useRuntimeConfig: () => ({ public: { apiBase: 'https://market/api' } }),
+    useRouter: () => ({ push() {} }), useUiStore: () => ({ push() {} }), useRuntimeConfig: () => ({ public: { apiBase: 'https://market/api' } }),
     useAuthCredential: () => ref('bff-session'),
     useDemoAuth: () => ({ session: ref({ id: 7 }), syncSession: async () => ({ id: 7 }), fetchWallet: async () => true, walletBalance: ref(50000), walletStatus: ref('fresh'), walletHistories: ref([]), walletMeta: ref(null), initializeWallet: async () => true, walletInitializationPending: ref(false) }),
     useProductApi: () => async (url, options) => {
