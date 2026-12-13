@@ -41,16 +41,17 @@ const btn = 'tw:inline-grid tw:min-h-10 tw:min-w-10 tw:cursor-pointer tw:place-i
   <div class="tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3 tw:border-0 tw:border-t tw:border-solid tw:border-panel-line tw:bg-white tw:px-4 tw:py-3 tw:font-sans">
     <p class="tw:m-0 tw:text-[12.5px] tw:text-panel-ink" aria-live="polite">Menampilkan {{ from }}–{{ to }} dari {{ total }} {{ noun }}</p>
     <div class="tw:flex tw:flex-wrap tw:items-center tw:gap-3">
-      <label class="tw:flex tw:items-center tw:gap-2 tw:text-[12.5px] tw:text-panel-ink">
-        Baris
-        <select
-          :value="pageSize"
-          class="tw:min-h-10 tw:cursor-pointer tw:rounded-lg tw:border tw:border-solid tw:border-panel-line tw:bg-white tw:px-2 tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/30 tw:focus-visible:outline-none"
-          @change="emit('update:pageSize', Number($event.target.value))"
-        >
-          <option v-for="s in pageSizes" :key="s" :value="s">{{ s }}</option>
-        </select>
-      </label>
+      <div class="tw:flex tw:items-center tw:gap-2 tw:text-[12.5px] tw:text-panel-ink">
+        <span>Baris</span>
+        <UiSelect
+          :model-value="pageSize"
+          :options="pageSizes.map(s => ({ value: s, label: String(s) }))"
+          size="sm"
+          width="76px"
+          aria-label="Jumlah baris per halaman"
+          @update:model-value="emit('update:pageSize', Number($event))"
+        />
+      </div>
       <nav :aria-label="label" class="tw:flex tw:items-center tw:gap-1">
         <button type="button" :class="btn" :disabled="page <= 1" aria-label="Halaman pertama" @click="go(1)"><Icon name="material-symbols:first-page" class="tw:size-[18px]" aria-hidden="true" /></button>
         <button type="button" :class="btn" :disabled="page <= 1" aria-label="Halaman sebelumnya" @click="go(page - 1)"><Icon name="material-symbols:chevron-left" class="tw:size-[18px]" aria-hidden="true" /></button>

@@ -73,7 +73,14 @@ async function pay() {
     created = true
     pendingOrderId.value = order?.transaction_id || ''
     if (order?.status !== 'completed') await payOrder(order.transaction_id) // produk gratis langsung completed
-    paid.value = picked
+    const orderItemsByProductId = new Map(
+      (order?.items || []).map((it) => [String(it.product_id ?? it.product?.id ?? ''), it.product?.digital_files || []])
+    )
+    paid.value = picked.map((l) => {
+      const pid = String(l.productId ?? l.product?.id ?? '').replace(/^api:/, '')
+      const digitalFiles = orderItemsByProductId.get(pid) || l.product?.digital_files || []
+      return { ...l, digitalFiles }
+    })
     removeVoucher()
     cart.dropSelected()
     step.value = 'done'
@@ -125,7 +132,7 @@ function reset() {
           <CheckoutSummary :total="wallet.format(payable)" :disabled="!lines.length || paying || insufficient" @pay="pay" />
         </div>
       </template>
-      <CheckoutDone v-else :lines="paid" @reset="reset" />
+      <CheckoutDone v-else :lines="paid" :transaction-id="pendingOrderId" @reset="reset" />
     </div>
   </div>
 </template>

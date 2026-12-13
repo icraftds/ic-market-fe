@@ -167,13 +167,15 @@ async function saveBank() {
   </UiModal>
   <UiModal v-model:open="bankOpen" size="sm" title="Rekening payout" description="Hasil penjualan akan dicairkan ke rekening ini.">
     <form class="tw:flex tw:flex-col tw:gap-3.5" @submit.prevent="saveBank">
-      <label class="tw:flex tw:flex-col tw:gap-1.5 tw:font-sans tw:text-[13px] tw:font-semibold">
-        Bank
-        <select v-model="bankForm.bankCode" class="tw:min-h-11 tw:rounded-[10px] tw:border tw:border-solid tw:border-[#cbd5e1] tw:bg-white tw:px-3 tw:font-sans tw:text-[14px] tw:text-hero">
-          <option value="">Pilih bank</option>
-          <option v-for="b in bankOptions" :key="b.code" :value="b.code">{{ b.name }}</option>
-        </select>
-      </label>
+      <div class="tw:flex tw:flex-col tw:gap-1.5 tw:font-sans tw:text-[13px] tw:font-semibold">
+        <span>Bank</span>
+        <UiSelect
+          v-model="bankForm.bankCode"
+          :options="[{ value: '', label: 'Pilih bank' }, ...bankOptions.map(b => ({ value: b.code, label: b.name }))]"
+          placeholder="Pilih bank"
+          aria-label="Bank"
+        />
+      </div>
       <label class="tw:flex tw:flex-col tw:gap-1.5 tw:font-sans tw:text-[13px] tw:font-semibold">
         Nomor rekening
         <input v-model="bankForm.accountNumber" type="text" inputmode="numeric" autocomplete="off" placeholder="Hanya angka (6–20 digit)" class="tw:min-h-11 tw:rounded-[10px] tw:border tw:border-solid tw:border-[#cbd5e1] tw:bg-white tw:px-3 tw:font-mono tw:text-[14px] tw:text-hero">

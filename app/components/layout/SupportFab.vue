@@ -12,6 +12,10 @@ const mode = ref('menu') // 'menu' | 'form' | 'sent'
 const submitting = ref(false)
 const errorMsg = ref('')
 const wrap = ref(null)
+const fileInput = ref(null)
+const attachmentFile = ref(null)
+const attachmentPreview = ref('')
+const MAX_ATTACHMENT_BYTES = 1024 * 1024 // 1 MB
 
 const categories = [
   { value: 'topup', label: 'Top Up iCoin-Z' },
@@ -41,9 +45,40 @@ const openForm = () => {
   mode.value = 'form'
 }
 
+const clearAttachment = () => {
+  if (attachmentPreview.value) {
+    URL.revokeObjectURL(attachmentPreview.value)
+    attachmentPreview.value = ''
+  }
+  attachmentFile.value = null
+  if (fileInput.value) fileInput.value.value = ''
+}
+
+const onFileChange = (e) => {
+  const file = e.target?.files?.[0]
+  if (!file) return
+  errorMsg.value = ''
+  if (file.size > MAX_ATTACHMENT_BYTES) {
+    errorMsg.value = 'Ukuran file/foto maksimal 1 MB.'
+    if (fileInput.value) fileInput.value.value = ''
+    return
+  }
+  clearAttachment()
+  attachmentFile.value = file
+  if (file.type?.startsWith('image/')) {
+    attachmentPreview.value = URL.createObjectURL(file)
+  }
+}
+
+const formatFileSize = (bytes) => {
+  if (!bytes) return ''
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`
+}
+
 const resetForm = () => {
   form.subject = ''
   form.message = ''
+  clearAttachment()
   errorMsg.value = ''
   mode.value = 'form'
 }
@@ -64,10 +99,19 @@ const submitReport = async () => {
   submitting.value = true
   try {
     const headers = authToken.value ? { Authorization: `Bearer ${authToken.value}` } : {}
-    const res = await productApi(`${config.public.apiBase}/support/reports`, {
-      method: 'POST',
-      headers,
-      body: {
+    let body
+    if (attachmentFile.value) {
+      const fd = new FormData()
+      fd.append('name', name)
+      fd.append('email', email)
+      fd.append('category', form.category)
+      fd.append('subject', subject)
+      fd.append('message', message)
+      fd.append('page_url', route.fullPath)
+      fd.append('attachment', attachmentFile.value)
+      body = fd
+    } else {
+      body = {
         name,
         email,
         category: form.category,
@@ -75,10 +119,16 @@ const submitReport = async () => {
         message,
         page_url: route.fullPath
       }
+    }
+    const res = await productApi(`${config.public.apiBase}/support/reports`, {
+      method: 'POST',
+      headers,
+      body
     })
     if (res?.success) {
       form.subject = ''
       form.message = ''
+      clearAttachment()
       mode.value = 'sent'
     } else {
       errorMsg.value = res?.message || 'Gagal mengirim laporan kendala.'
@@ -91,7 +141,10 @@ const submitReport = async () => {
 }
 
 const onDocClick = (e) => {
-  if (open.value && wrap.value && !wrap.value.contains(e.target)) open.value = false
+  if (!open.value || !wrap.value) return
+  const path = typeof e.composedPath === 'function' ? e.composedPath() : []
+  if (path.includes(wrap.value) || wrap.value.contains(e.target)) return
+  open.value = false
 }
 const onKey = (e) => {
   if (e.key === 'Escape' && open.value) open.value = false
@@ -110,6 +163,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocClick)
   document.removeEventListener('keydown', onKey)
+  clearAttachment()
 })
 
 const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#dce3ec] tw:bg-[#f8fafc] tw:px-3 tw:py-2 tw:font-sans tw:text-xs tw:text-ink tw:outline-none tw:focus:border-brand tw:focus:bg-white'
@@ -121,17 +175,18 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
       v-if="open"
       role="dialog"
       aria-label="Pusat Dukungan"
-      class="tw:w-[320px] tw:max-w-[calc(100vw-32px)] tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-pop"
+      class="tw:w-[344px] tw:max-w-[calc(100vw-32px)] tw:overflow-visible tw:rounded-2xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:shadow-pop"
+      @click.stop
     >
       <!-- Header -->
-      <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:bg-gradient-to-r tw:from-[#0b1220] tw:to-[#1d4ed8] tw:px-4 tw:py-3.5 tw:text-white">
+      <div class="tw:flex tw:items-center tw:justify-between tw:gap-2 tw:rounded-t-2xl tw:bg-gradient-to-r tw:from-[#0b1220] tw:to-[#1d4ed8] tw:px-4 tw:py-3.5 tw:text-white">
         <div class="tw:flex tw:items-center tw:gap-2">
           <button
             v-if="mode !== 'menu'"
             type="button"
             aria-label="Kembali"
             class="tw:m-0 tw:grid tw:size-7 tw:cursor-pointer tw:place-items-center tw:rounded-lg tw:border-0 tw:bg-white/15 tw:text-white tw:hover:bg-white/25"
-            @click="mode = 'menu'"
+            @click.stop="mode = 'menu'"
           >
             <Icon name="material-symbols:arrow-back" class="tw:size-4" aria-hidden="true" />
           </button>
@@ -146,15 +201,16 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
         </div>
       </div>
 
+      <Transition name="support-view" mode="out-in">
       <!-- Mode: Menu -->
-      <div v-if="mode === 'menu'" class="tw:flex tw:flex-col tw:gap-1 tw:p-2.5">
+      <div v-if="mode === 'menu'" key="menu" class="tw:flex tw:flex-col tw:gap-1 tw:p-2.5">
         <button
           type="button"
           class="tw:m-0 tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:gap-2.5 tw:rounded-xl tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:px-3 tw:py-2.5 tw:text-left tw:font-sans tw:text-xs tw:font-semibold tw:text-ink tw:transition-colors tw:hover:bg-[#dbeafe]"
-          @click="openForm"
+          @click.stop="openForm"
         >
           <span class="tw:grid tw:size-8 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-brand tw:text-white">
-            <Icon name="material-symbols:report-problem-outline" class="tw:size-[18px]" aria-hidden="true" />
+            <Icon name="material-symbols:report-outline" class="tw:size-[18px]" aria-hidden="true" />
           </span>
           <span class="tw:min-w-0 tw:flex-1">
             <span class="tw:block tw:font-bold tw:text-brand">Laporkan Kendala</span>
@@ -207,7 +263,7 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
       </div>
 
       <!-- Mode: Form -->
-      <form v-else-if="mode === 'form'" class="tw:space-y-2.5 tw:p-3.5" @submit.prevent="submitReport">
+      <form v-else-if="mode === 'form'" key="form" class="tw:space-y-2.5 tw:p-3.5" @submit.prevent="submitReport">
         <div v-if="errorMsg" role="alert" class="tw:rounded-xl tw:bg-[#fef2f2] tw:px-3 tw:py-2 tw:font-sans tw:text-[11.5px] tw:font-medium tw:text-[#b91c1c]">
           {{ errorMsg }}
         </div>
@@ -223,12 +279,10 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
           </label>
         </div>
 
-        <label class="tw:block">
+        <div class="tw:block">
           <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Kategori Kendala</span>
-          <select v-model="form.category" :class="inputCls">
-            <option v-for="c in categories" :key="c.value" :value="c.value">{{ c.label }}</option>
-          </select>
-        </label>
+          <UiSelect v-model="form.category" :options="categories" size="sm" aria-label="Kategori Kendala" />
+        </div>
 
         <label class="tw:block">
           <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Judul Kendala</span>
@@ -239,6 +293,49 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
           <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Detail Kendala</span>
           <textarea v-model="form.message" rows="3" required minlength="5" maxlength="3000" placeholder="Jelaskan kendala, ID transaksi/pesanan bila ada..." :class="inputCls" />
         </label>
+
+        <div>
+          <span class="tw:mb-1 tw:block tw:font-sans tw:text-[11px] tw:font-semibold tw:text-ink-2">Lampiran Foto / File <span class="tw:font-normal tw:text-muted">(Opsional · Maks. 1 MB)</span></span>
+          <input
+            ref="fileInput"
+            type="file"
+            accept="image/jpeg,image/png,image/webp,image/gif,application/pdf"
+            class="tw:hidden"
+            @change="onFileChange"
+          >
+          <div v-if="attachmentFile" class="tw:flex tw:items-center tw:gap-2.5 tw:rounded-xl tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:p-2">
+            <img
+              v-if="attachmentPreview"
+              :src="attachmentPreview"
+              alt="Pratinjau lampiran"
+              class="tw:size-10 tw:shrink-0 tw:rounded-lg tw:object-cover"
+            >
+            <span v-else class="tw:grid tw:size-10 tw:shrink-0 tw:place-items-center tw:rounded-lg tw:bg-white tw:text-brand">
+              <Icon name="material-symbols:description-outline" class="tw:size-5" aria-hidden="true" />
+            </span>
+            <div class="tw:min-w-0 tw:flex-1">
+              <div class="tw:truncate tw:font-sans tw:text-xs tw:font-semibold tw:text-ink">{{ attachmentFile.name }}</div>
+              <div class="tw:font-mono tw:text-[10.5px] tw:text-ink-2">{{ formatFileSize(attachmentFile.size) }}</div>
+            </div>
+            <button
+              type="button"
+              aria-label="Hapus lampiran"
+              class="tw:m-0 tw:grid tw:size-7 tw:shrink-0 tw:cursor-pointer tw:place-items-center tw:rounded-lg tw:border-0 tw:bg-white tw:text-ink-2 tw:hover:text-[#dc2626]"
+              @click.stop="clearAttachment"
+            >
+              <Icon name="material-symbols:close" class="tw:size-4" aria-hidden="true" />
+            </button>
+          </div>
+          <button
+            v-else
+            type="button"
+            class="tw:m-0 tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-center tw:gap-1.5 tw:rounded-xl tw:border tw:border-dashed tw:border-[#cbd5e1] tw:bg-[#f8fafc] tw:px-3 tw:py-2 tw:font-sans tw:text-xs tw:font-semibold tw:text-ink-2 tw:transition-colors tw:hover:border-brand tw:hover:bg-[#eff6ff] tw:hover:text-brand"
+            @click.stop="fileInput?.click()"
+          >
+            <Icon name="material-symbols:attach-file" class="tw:size-4" aria-hidden="true" />
+            <span>Pilih Foto atau PDF (Maks. 1 MB)</span>
+          </button>
+        </div>
 
         <button
           type="submit"
@@ -251,7 +348,7 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
       </form>
 
       <!-- Mode: Sent -->
-      <div v-else class="tw:p-5 tw:text-center">
+      <div v-else key="sent" class="tw:p-5 tw:text-center">
         <span class="tw:mx-auto tw:grid tw:size-12 tw:place-items-center tw:rounded-full tw:bg-[#dcfce7] tw:text-ok">
           <Icon name="material-symbols:check-circle" class="tw:size-7" aria-hidden="true" />
         </span>
@@ -260,10 +357,11 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
           Kendala Anda sudah tercatat di panel Admin Utama dan akan segera ditindaklanjuti.
         </p>
         <div class="tw:mt-4 tw:flex tw:gap-2">
-          <button type="button" class="tw:m-0 tw:flex-1 tw:cursor-pointer tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-white tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-ink" @click="resetForm">Kirim Lagi</button>
-          <button type="button" class="tw:m-0 tw:flex-1 tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-ink tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-white" @click="open = false">Tutup</button>
+          <button type="button" class="tw:m-0 tw:flex-1 tw:cursor-pointer tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-white tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-ink" @click.stop="resetForm">Kirim Lagi</button>
+          <button type="button" class="tw:m-0 tw:flex-1 tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-ink tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-white" @click.stop="open = false">Tutup</button>
         </div>
       </div>
+      </Transition>
     </div>
 
     <button
@@ -271,10 +369,25 @@ const inputCls = 'tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#
       :aria-expanded="open"
       aria-label="Buka dukungan"
       class="tw:m-0 tw:inline-flex tw:min-h-12 tw:cursor-pointer tw:items-center tw:gap-2 tw:rounded-full tw:border-0 tw:bg-brand tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:shadow-[0_10px_28px_rgba(15,102,234,0.38)] tw:transition-all tw:hover:-translate-y-0.5 tw:hover:bg-[#1d4ed8] tw:focus-visible:ring-[3px] tw:focus-visible:ring-brand/40 tw:focus-visible:outline-none"
-      @click="open = !open"
+      @click.stop="open = !open"
     >
       <Icon :name="open ? 'material-symbols:close' : 'material-symbols:support-agent'" class="tw:size-5 tw:shrink-0" aria-hidden="true" />
       <span>{{ open ? 'Tutup' : 'Dukungan' }}</span>
     </button>
   </div>
 </template>
+
+<style scoped>
+.support-view-enter-active,
+.support-view-leave-active {
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+.support-view-enter-from {
+  opacity: 0;
+  transform: translateX(8px);
+}
+.support-view-leave-to {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+</style>

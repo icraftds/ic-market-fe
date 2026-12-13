@@ -4,6 +4,8 @@ defineOptions({ inheritAttrs: false })
 const props = defineProps({
   modelValue: { type: String, default: '' },
   as: { type: String, default: 'input' }, // input | textarea | select
+  options: { type: Array, default: () => [] },
+  placeholder: { type: String, default: 'Pilih…' },
   mono: { type: Boolean, default: false },
   invalid: { type: Boolean, default: false }
 })
@@ -12,17 +14,13 @@ const onInput = e => emit('update:modelValue', e.target.value)
 </script>
 
 <template>
-  <select
+  <UiSelect
     v-if="props.as === 'select'"
-    v-bind="$attrs"
-    :value="props.modelValue"
-    :aria-invalid="props.invalid || undefined"
-    class="tw:m-0 tw:min-h-[46px] tw:w-full tw:rounded-field tw:border tw:border-solid tw:bg-white tw:px-3 tw:font-sans tw:text-[15px] tw:font-medium tw:text-ink tw:focus-visible:ring-4 tw:focus-visible:ring-brand/15 tw:focus-visible:outline-none"
-    :class="props.invalid ? 'tw:border-bad' : 'tw:border-[#d6d6cf]'"
-    @change="onInput"
-  >
-    <slot />
-  </select>
+    :model-value="props.modelValue"
+    :options="props.options"
+    :placeholder="props.placeholder"
+    @update:model-value="emit('update:modelValue', String($event ?? ''))"
+  />
   <textarea
     v-else-if="props.as === 'textarea'"
     v-bind="$attrs"

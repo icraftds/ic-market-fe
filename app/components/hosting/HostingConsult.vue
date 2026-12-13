@@ -115,14 +115,16 @@ function sendAnother() {
             <span v-if="fieldErrors.email" class="tw:text-xs tw:font-medium tw:text-bad">{{ fieldErrors.email }}</span>
           </label>
 
-          <label class="tw:flex tw:flex-col tw:gap-1.5 tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink tw:md:col-span-2">
+          <div class="tw:flex tw:flex-col tw:gap-1.5 tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink tw:md:col-span-2">
             <span>Paket yang diminati (opsional)</span>
-            <select v-model="form.planCode" :class="inputCls">
-              <option value="">Belum yakin / masih bingung</option>
-              <option v-for="p in hosting.plans" :key="p.id" :value="p.code">{{ p.name }} — Rp {{ p.priceText }}/bulan</option>
-            </select>
+            <UiSelect
+              v-model="form.planCode"
+              :options="[{ value: '', label: 'Belum yakin / masih bingung' }, ...hosting.plans.map(p => ({ value: p.code, label: `${p.name} — Rp ${p.priceText}/bulan` }))]"
+              placeholder="Belum yakin / masih bingung"
+              aria-label="Paket yang diminati"
+            />
             <span v-if="fieldErrors.plan_code" class="tw:text-xs tw:font-medium tw:text-bad">{{ fieldErrors.plan_code }}</span>
-          </label>
+          </div>
 
           <label class="tw:flex tw:flex-col tw:gap-1.5 tw:font-sans tw:text-[13px] tw:font-semibold tw:text-ink tw:md:col-span-2">
             <span>Ceritakan project kamu <span class="tw:text-bad">*</span></span>

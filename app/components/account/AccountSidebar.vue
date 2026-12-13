@@ -32,8 +32,8 @@ const groups = computed(() => [
   { label: 'HOSTING', site: true, items: hosting.hostingTabs }
 ])
 
-function onSelectSubscription(e) {
-  const id = Number(e.target.value)
+function onSelectSubscription(val) {
+  const id = Number(val)
   if (!id) return
   hosting.selectSubscription(id)
   if (hosting.inHosting) hosting.ensure(hosting.tab)
@@ -59,17 +59,13 @@ function onSelectSubscription(e) {
         <span class="tw:px-2.5 tw:pb-1.5 tw:font-mono tw:text-[10.5px] tw:font-semibold tw:tracking-[.1em] tw:text-ink-2">{{ g.label }}</span>
         <template v-if="g.site">
           <div v-if="!hosting.isMock && hosting.subscriptions.length > 1" class="tw:mb-1">
-            <label class="tw:sr-only" for="sub-switcher">Pilih langganan hosting</label>
-            <select
-              id="sub-switcher"
-              :value="hosting.activeSubscriptionId"
-              class="tw:box-border tw:min-h-9 tw:w-full tw:cursor-pointer tw:rounded-field tw:border tw:border-solid tw:border-line tw:bg-[#fcfcfb] tw:px-2.5 tw:font-mono tw:text-[12px] tw:font-bold tw:text-ink tw:focus-visible:ring-2 tw:focus-visible:ring-brand tw:focus-visible:outline-none"
-              @change="onSelectSubscription"
-            >
-              <option v-for="sub in hosting.subscriptions" :key="sub.id" :value="sub.id">
-                {{ sub.customDomain || sub.domain || `Hosting #${sub.id}` }} ({{ sub.plan?.name || 'Aktif' }})
-              </option>
-            </select>
+            <UiSelect
+              :model-value="hosting.activeSubscriptionId"
+              :options="hosting.subscriptions.map(sub => ({ value: sub.id, label: `${sub.customDomain || sub.domain || 'Hosting #' + sub.id} (${sub.plan?.name || 'Aktif'})` }))"
+              size="sm"
+              aria-label="Pilih langganan hosting"
+              @update:model-value="onSelectSubscription"
+            />
           </div>
           <span v-else-if="hasHosting" class="tw:mb-1 tw:flex tw:items-center tw:gap-2 tw:rounded-field tw:border tw:border-solid tw:border-line tw:bg-[#fcfcfb] tw:px-2.5 tw:py-2">
             <span aria-hidden="true" class="tw:size-2 tw:flex-none tw:rounded-full" :class="dotClass(hosting.live, hosting.configured)" />

@@ -22,10 +22,16 @@ const accountPlaceholder = computed(() => (store.accountSaved ? `•••• ${
     <div class="tw:flex tw:flex-col tw:gap-[18px]">
       <OnboardingWizardField label="Bank" :error="err('bank')">
         <template #default="{ id, invalid, describedBy }">
-          <OnboardingWizardControl :id="id" as="select" :model-value="store.form.bank" :invalid="invalid" :aria-describedby="describedBy" @update:model-value="store.setField('bank', $event)">
-            <option value="">Pilih bank</option>
-            <option v-for="b in options" :key="b.code" :value="b.code">{{ b.name }}</option>
-          </OnboardingWizardControl>
+          <OnboardingWizardControl
+            :id="id"
+            as="select"
+            :model-value="store.form.bank"
+            :options="[{ value: '', label: 'Pilih bank' }, ...options.map(b => ({ value: b.code, label: b.name }))]"
+            placeholder="Pilih bank"
+            :invalid="invalid"
+            :aria-describedby="describedBy"
+            @update:model-value="store.setField('bank', $event)"
+          />
         </template>
       </OnboardingWizardField>
       <OnboardingWizardField label="Nomor rekening" :error="err('accountNo')">

@@ -334,11 +334,24 @@ onMounted(() => {
                   <UiSelect v-model="form.visibility" :options="[{ value: 'public', label: 'Publik (Semua Pengguna)' }, { value: 'private', label: 'Privat (Spesifik Pengguna)' }]" width="100%" />
                 </div>
                 <div v-if="form.visibility === 'private'" class="form-col" style="grid-column: 1 / -1;">
-                  <label class="field-label">Pilih Pengguna <span class="req">*</span></label>
-                  <select v-model="form.target_users" class="field-input" multiple style="min-height:100px;">
-                    <option v-for="u in usersList" :key="u.id" :value="u.id">{{ u.name }} ({{ u.email }})</option>
-                  </select>
-                  <div class="err-msg" style="margin-top:4px;color:var(--muted);"><i class="fa-solid fa-circle-info"></i> Tahan tombol Ctrl/Cmd untuk memilih lebih dari satu pengguna.</div>
+                  <div class="tw:mb-1.5 tw:flex tw:items-center tw:justify-between">
+                    <label class="field-label tw:m-0">Pilih Pengguna <span class="req">*</span></label>
+                    <span class="tw:font-mono tw:text-[11px] tw:font-semibold tw:text-brand">{{ form.target_users.length }} dipilih</span>
+                  </div>
+                  <div class="tw:max-h-44 tw:space-y-1 tw:overflow-y-auto tw:rounded-xl tw:border tw:border-solid tw:border-[#dce3ec] tw:bg-white tw:p-1.5">
+                    <button
+                      v-for="u in usersList"
+                      :key="u.id"
+                      type="button"
+                      class="tw:m-0 tw:flex tw:w-full tw:cursor-pointer tw:items-center tw:justify-between tw:gap-2 tw:rounded-lg tw:border-0 tw:px-2.5 tw:py-2 tw:text-left tw:font-sans tw:text-xs tw:transition-colors"
+                      :class="form.target_users.includes(u.id) ? 'tw:bg-[#eff6ff] tw:font-bold tw:text-brand' : 'tw:bg-transparent tw:font-medium tw:text-[#334155] tw:hover:bg-[#f8fafc]'"
+                      @click="form.target_users = form.target_users.includes(u.id) ? form.target_users.filter(id => id !== u.id) : [...form.target_users, u.id]"
+                    >
+                      <span class="tw:truncate">{{ u.name }} <span class="tw:font-normal tw:text-[#64748b]">({{ u.email }})</span></span>
+                      <Icon :name="form.target_users.includes(u.id) ? 'material-symbols:check-circle' : 'material-symbols:radio-button-unchecked'" class="tw:size-4 tw:shrink-0" aria-hidden="true" />
+                    </button>
+                    <div v-if="!usersList.length" class="tw:px-2.5 tw:py-3 tw:text-center tw:text-xs tw:text-[#94a3b8]">Belum ada daftar pengguna.</div>
+                  </div>
                 </div>
                 <div class="form-col">
                   <label class="field-label">Jumlah Diskon <span class="req">*</span></label>

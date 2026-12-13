@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 
 definePageMeta({ layout: 'dashboard' })
 
@@ -12,8 +12,16 @@ const loading = ref(true)
 const search = ref('')
 const statusFilter = ref('all')
 const activeReport = ref(null)
+const attachmentBlobUrl = ref('')
 const saving = ref(false)
 const notice = ref({ tone: '', text: '' })
+
+const statusOptions = [
+  { value: 'open', label: 'Terbuka' },
+  { value: 'in_progress', label: 'Sedang Diproses' },
+  { value: 'resolved', label: 'Selesai' },
+  { value: 'closed', label: 'Ditutup' }
+]
 
 const editForm = reactive({
   status: 'open',
@@ -34,10 +42,39 @@ const loadReports = async () => {
   }
 }
 
-const openDetail = (r) => {
+const clearPreview = () => {
+  if (attachmentBlobUrl.value) {
+    URL.revokeObjectURL(attachmentBlobUrl.value)
+    attachmentBlobUrl.value = ''
+  }
+}
+
+const closeDetail = () => {
+  clearPreview()
+  activeReport.value = null
+}
+
+const attachmentHref = (id) => `${config.public.apiBase}/admin/support-reports/${id}/attachment`
+
+const openDetail = async (r) => {
+  clearPreview()
   activeReport.value = r
   editForm.status = r.status
   editForm.admin_note = r.admin_note || ''
+  if (r.has_attachment && String(r.attachment_mime || '').startsWith('image/')) {
+    try {
+      const headers = authToken.value ? { Authorization: `Bearer ${authToken.value}` } : {}
+      const blob = await productApi(attachmentHref(r.id), { headers, responseType: 'blob' })
+      if (blob instanceof Blob && activeReport.value?.id === r.id) {
+        attachmentBlobUrl.value = URL.createObjectURL(blob)
+      }
+    } catch {}
+  }
+}
+
+const formatBytes = (bytes) => {
+  if (!bytes) return ''
+  return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
 const saveReport = async () => {
@@ -55,7 +92,7 @@ const saveReport = async () => {
     if (res.success && res.data) {
       Object.assign(activeReport.value, res.data)
       notice.value = { tone: 'ok', text: `Laporan #${activeReport.value.id} berhasil diperbarui.` }
-      activeReport.value = null
+      closeDetail()
     }
   } catch (e) {
     notice.value = { tone: 'error', text: e?.data?.message || 'Gagal memperbarui laporan.' }
@@ -102,6 +139,7 @@ const formatDate = (val) => {
 }
 
 onMounted(loadReports)
+onBeforeUnmount(clearPreview)
 </script>
 
 <template>
@@ -185,7 +223,10 @@ onMounted(loadReports)
           <tbody>
             <tr v-for="r in filteredReports" :key="r.id" class="tw:border-0 tw:border-t tw:border-solid tw:border-[#f1f5f9] tw:hover:bg-[#fafbfd]">
               <td class="tw:max-w-[300px] tw:px-5 tw:py-3.5">
-                <div class="tw:truncate tw:font-semibold tw:text-[#0f172a]">{{ r.subject }}</div>
+                <div class="tw:flex tw:items-center tw:gap-1.5">
+                  <span class="tw:truncate tw:font-semibold tw:text-[#0f172a]">{{ r.subject }}</span>
+                  <Icon v-if="r.has_attachment" name="material-symbols:attach-file" class="tw:size-4 tw:shrink-0 tw:text-[#2563eb]" title="Ada lampiran" aria-hidden="true" />
+                </div>
                 <div class="tw:line-clamp-1 tw:text-xs tw:text-[#64748b]">{{ r.message }}</div>
               </td>
               <td class="tw:px-4 tw:py-3.5">
@@ -221,14 +262,14 @@ onMounted(loadReports)
 
     <!-- Detail & Tindak Lanjut Modal -->
     <Teleport to="body">
-      <div v-if="activeReport" class="tw:fixed tw:inset-0 tw:z-[9990] tw:flex tw:items-center tw:justify-center tw:bg-[#0b1220]/70 tw:p-4 tw:backdrop-blur-sm" @click.self="activeReport = null">
-        <div class="tw:w-full tw:max-w-[540px] tw:overflow-hidden tw:rounded-2xl tw:border tw:border-solid tw:border-[#e5e9f0] tw:bg-white tw:shadow-2xl">
+      <div v-if="activeReport" class="tw:fixed tw:inset-0 tw:z-[9990] tw:flex tw:items-center tw:justify-center tw:bg-[#0b1220]/70 tw:p-4 tw:backdrop-blur-sm" @click.self="closeDetail">
+        <div class="tw:w-full tw:max-w-[540px] tw:overflow-visible tw:rounded-2xl tw:border tw:border-solid tw:border-[#e5e9f0] tw:bg-white tw:shadow-2xl">
           <div class="tw:flex tw:items-center tw:justify-between tw:border-0 tw:border-b tw:border-solid tw:border-[#e5e9f0] tw:px-5 tw:py-4">
             <div>
               <span class="tw:font-mono tw:text-[11px] tw:font-bold tw:text-[#2563eb]">LAPORAN #{{ activeReport.id }} · {{ catLabel(activeReport.category) }}</span>
               <h3 class="tw:m-0 tw:mt-0.5 tw:font-display tw:text-lg tw:font-extrabold tw:text-[#0f172a]">{{ activeReport.subject }}</h3>
             </div>
-            <button type="button" class="tw:m-0 tw:grid tw:size-8 tw:cursor-pointer tw:place-items-center tw:rounded-lg tw:border tw:border-solid tw:border-[#e5e9f0] tw:bg-white tw:text-[#64748b]" @click="activeReport = null">✕</button>
+            <button type="button" class="tw:m-0 tw:grid tw:size-8 tw:cursor-pointer tw:place-items-center tw:rounded-lg tw:border tw:border-solid tw:border-[#e5e9f0] tw:bg-white tw:text-[#64748b]" @click="closeDetail">✕</button>
           </div>
 
           <div class="tw:space-y-4 tw:p-5">
@@ -248,16 +289,37 @@ onMounted(loadReports)
               <p class="tw:m-0 tw:whitespace-pre-wrap tw:rounded-xl tw:border tw:border-solid tw:border-[#e5e9f0] tw:bg-white tw:p-3.5 tw:font-sans tw:text-sm tw:leading-relaxed tw:text-[#0f172a]">{{ activeReport.message }}</p>
             </div>
 
+            <div v-if="activeReport.has_attachment" class="tw:space-y-2">
+              <div class="tw:text-xs tw:font-bold tw:text-[#475569]">Lampiran Pengguna</div>
+              <div class="tw:rounded-xl tw:border tw:border-solid tw:border-[#e5e9f0] tw:bg-[#f8fafc] tw:p-3">
+                <img
+                  v-if="attachmentBlobUrl"
+                  :src="attachmentBlobUrl"
+                  :alt="activeReport.attachment_name || 'Lampiran'"
+                  class="tw:mb-2.5 tw:max-h-[200px] tw:w-full tw:rounded-lg tw:bg-white tw:object-contain"
+                >
+                <div class="tw:flex tw:items-center tw:justify-between tw:gap-2">
+                  <div class="tw:min-w-0">
+                    <div class="tw:truncate tw:text-xs tw:font-semibold tw:text-[#0f172a]">{{ activeReport.attachment_name || 'Lampiran' }}</div>
+                    <div class="tw:font-mono tw:text-[11px] tw:text-[#64748b]">{{ formatBytes(activeReport.attachment_size) }}</div>
+                  </div>
+                  <a
+                    :href="attachmentHref(activeReport.id)"
+                    download
+                    class="tw:inline-flex tw:shrink-0 tw:items-center tw:gap-1 tw:rounded-lg tw:border tw:border-solid tw:border-[#bfdbfe] tw:bg-[#eff6ff] tw:px-3 tw:py-1.5 tw:font-sans tw:text-xs tw:font-bold tw:text-[#1d4ed8] tw:no-underline tw:hover:bg-[#dbeafe]"
+                  >
+                    <Icon name="material-symbols:download" class="tw:size-4" aria-hidden="true" />
+                    Unduh
+                  </a>
+                </div>
+              </div>
+            </div>
+
             <div class="tw:grid tw:gap-3">
-              <label class="tw:block">
+              <div class="tw:block">
                 <span class="tw:mb-1 tw:block tw:text-xs tw:font-bold tw:text-[#475569]">Status Penanganan</span>
-                <select v-model="editForm.status" class="tw:min-h-10 tw:w-full tw:rounded-xl tw:border tw:border-solid tw:border-[#dce3ec] tw:bg-[#f8fafc] tw:px-3 tw:font-sans tw:text-sm tw:text-[#0f172a]">
-                  <option value="open">Terbuka</option>
-                  <option value="in_progress">Sedang Diproses</option>
-                  <option value="resolved">Selesai</option>
-                  <option value="closed">Ditutup</option>
-                </select>
-              </label>
+                <UiSelect v-model="editForm.status" :options="statusOptions" aria-label="Status Penanganan" />
+              </div>
 
               <label class="tw:block">
                 <span class="tw:mb-1 tw:block tw:text-xs tw:font-bold tw:text-[#475569]">Catatan Admin (Internal)</span>
@@ -267,7 +329,7 @@ onMounted(loadReports)
           </div>
 
           <div class="tw:flex tw:justify-end tw:gap-2 tw:border-0 tw:border-t tw:border-solid tw:border-[#e5e9f0] tw:px-5 tw:py-3.5">
-            <button type="button" class="tw:m-0 tw:cursor-pointer tw:rounded-xl tw:border tw:border-solid tw:border-[#e2e8f0] tw:bg-white tw:px-4 tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-[#475569]" @click="activeReport = null">Batal</button>
+            <button type="button" class="tw:m-0 tw:cursor-pointer tw:rounded-xl tw:border tw:border-solid tw:border-[#e2e8f0] tw:bg-white tw:px-4 tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-[#475569]" @click="closeDetail">Batal</button>
             <button type="button" :disabled="saving" class="tw:m-0 tw:cursor-pointer tw:rounded-xl tw:border-0 tw:bg-[#2563eb] tw:px-5 tw:py-2 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:hover:bg-[#1d4ed8] tw:disabled:opacity-60" @click="saveReport">
               {{ saving ? 'Menyimpan...' : 'Simpan Perubahan' }}
             </button>

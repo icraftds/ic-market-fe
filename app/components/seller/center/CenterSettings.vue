@@ -331,13 +331,15 @@ const submitBtn = 'tw:m-0 tw:inline-flex tw:min-h-11 tw:cursor-pointer tw:items-
         </div>
         <SellerCenterChip :tone="savedBank ? 'good' : 'warn'">{{ savedBank ? `${savedBank.name} •••• ${savedBank.last4}` : 'Belum diisi' }}</SellerCenterChip>
       </div>
-      <label :class="label">
-        Bank
-        <select v-model="bankForm.bankCode" :class="field" class="tw:min-h-11 tw:text-[14px]">
-          <option value="">Pilih bank</option>
-          <option v-for="b in bankOptions" :key="b.code" :value="b.code">{{ b.name }}</option>
-        </select>
-      </label>
+      <div :class="label">
+        <span>Bank</span>
+        <UiSelect
+          v-model="bankForm.bankCode"
+          :options="[{ value: '', label: 'Pilih bank' }, ...bankOptions.map(b => ({ value: b.code, label: b.name }))]"
+          placeholder="Pilih bank"
+          aria-label="Bank"
+        />
+      </div>
       <label :class="label">
         Nomor rekening
         <input v-model="bankForm.accountNumber" type="text" inputmode="numeric" autocomplete="off" :placeholder="savedBank ? `•••• ${savedBank.last4} (isi ulang untuk mengganti)` : 'Hanya angka (6–20 digit)'" :class="field" class="tw:min-h-11 tw:font-mono tw:text-[14px]">

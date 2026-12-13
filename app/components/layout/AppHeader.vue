@@ -265,7 +265,7 @@ const select = () => { close(); input.value?.blur() }
                     <span>Pengguna (Seller &amp; Buyer)</span>
                   </NuxtLink>
                   <NuxtLink to="/admin/reports" role="menuitem" :class="ddItemCls" @click="closeMenu">
-                    <Icon name="material-symbols:report-problem-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <Icon name="material-symbols:report-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
                     <span>Laporan Kendala</span>
                   </NuxtLink>
                   <NuxtLink to="/admin/onboardings" role="menuitem" :class="ddItemCls" @click="closeMenu">
