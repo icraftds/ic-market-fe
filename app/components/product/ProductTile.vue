@@ -72,6 +72,10 @@ const squareBtn = 'tw:relative tw:z-10 tw:m-0 tw:grid tw:size-11 tw:place-items-
         v-if="product.live"
         class="tw:absolute tw:top-2.5 tw:left-2.5 tw:flex tw:items-center tw:gap-1.5 tw:rounded-full tw:bg-ink tw:px-[9px] tw:py-[5px] tw:font-sans tw:text-[11px] tw:font-semibold tw:text-white"
       ><span aria-hidden="true" class="tw:size-1.5 tw:rounded-full tw:bg-[#22c55e]" />Live Preview</span>
+      <span
+        v-if="product.hot"
+        class="tw:absolute tw:top-2.5 tw:right-2.5 tw:inline-flex tw:items-center tw:gap-1 tw:rounded-full tw:bg-[#ef4444] tw:px-2 tw:py-[4px] tw:font-mono tw:text-[10px] tw:font-bold tw:tracking-[0.04em] tw:text-white tw:shadow-[0_2px_8px_rgba(239,68,68,0.4)]"
+      ><Icon name="material-symbols:local-fire-department" class="tw:size-3" aria-hidden="true" />HOT</span>
     </NuxtLink>
 
     <div class="tw:flex tw:flex-1 tw:flex-col tw:gap-2 tw:px-4 tw:pt-3.5 tw:pb-4">
