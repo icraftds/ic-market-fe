@@ -40,7 +40,7 @@ const linkCls = (l) => {
 
 <template>
   <div
-    class="tw:border-0 tw:border-t tw:border-b tw:border-solid tw:border-t-[#efefea] tw:border-b-line tw:transition-all tw:duration-200"
+    class="tw:relative tw:z-10 tw:border-0 tw:border-t tw:border-b tw:border-solid tw:border-t-[#efefea] tw:border-b-line tw:transition-all tw:duration-200"
     :class="compact ? 'tw:bg-[#fcfcfb]/95 tw:backdrop-blur-md' : 'tw:bg-[#fcfcfb]'"
   >
     <nav

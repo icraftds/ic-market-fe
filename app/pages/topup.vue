@@ -3,7 +3,7 @@ const productApi = useProductApi()
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 
-definePageMeta({ middleware: 'require-login' })
+definePageMeta({ layout: 'storefront', middleware: 'require-login' })
 
 const router = useRouter()
 const { session, syncSession, fetchWallet, walletBalance, walletStatus, walletHistories, walletMeta, initializeWallet, walletInitializationPending } = useDemoAuth()
@@ -72,6 +72,7 @@ const filteredHistories = computed(() => {
 })
 
 const amounts = [
+  { value: 1000, price: 1000, discount: 'Testing' },
   { value: 20000, price: 21000, discount: '' },
   { value: 50000, price: 51000, discount: '' },
   { value: 100000, price: 100000, discount: 'Bebas Admin' },
@@ -350,7 +351,7 @@ const handleOpenQris = () => {
 </script>
 
 <template>
-  <main class="topup-page">
+  <div class="topup-page">
     <section class="page-heading">
       <div>
         <h2 class="eyebrow">DOMPET SAYA</h2>
@@ -827,7 +828,7 @@ const handleOpenQris = () => {
         </div>
       </Transition>
     </Teleport>
-  </main>
+  </div>
 </template>
 
 <style scoped>

@@ -104,7 +104,7 @@ const select = () => { close(); input.value?.blur() }
 
 <template>
   <header
-    class="tw:border-0 tw:border-b tw:border-solid tw:border-line tw:font-sans tw:leading-normal tw:text-ink tw:transition-all tw:duration-200"
+    class="tw:relative tw:z-20 tw:border-0 tw:border-b tw:border-solid tw:border-line tw:font-sans tw:leading-normal tw:text-ink tw:transition-all tw:duration-200"
     :class="compact ? 'tw:bg-surface/95 tw:backdrop-blur-md' : 'tw:bg-surface'"
   >
     <div
