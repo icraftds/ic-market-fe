@@ -3,7 +3,7 @@ const productApi = useProductApi()
 import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 
-definePageMeta({ middleware: 'require-login' })
+definePageMeta({ layout: 'storefront', middleware: 'require-login' })
 
 const router = useRouter()
 const { session, syncSession, fetchWallet, walletBalance, walletStatus } = useDemoAuth()
@@ -76,7 +76,7 @@ const saveProfile = async () => {
 </script>
 
 <template>
-  <main class="profile-page">
+  <div class="profile-page">
     <section class="page-heading">
       <div>
         <h2 class="eyebrow">PENGATURAN</h2>
@@ -129,7 +129,7 @@ const saveProfile = async () => {
         </form>
       </div>
     </section>
-  </main>
+  </div>
 </template>
 
 <style scoped>

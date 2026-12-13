@@ -1010,13 +1010,13 @@ const handleOpenQris = () => {
 }
 
 .topup-page {
-  max-width: 800px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 48px 24px 80px;
+  padding: 36px 24px 80px;
   color: var(--text);
 }
 .page-heading {
-  margin-bottom: 32px;
+  margin-bottom: 24px;
 }
 .eyebrow {
   margin: 0;
@@ -1026,8 +1026,8 @@ const handleOpenQris = () => {
   letter-spacing: .14em;
 }
 h1 {
-  margin: 7px 0;
-  font-size: clamp(2rem, 4vw, 3.2rem);
+  margin: 6px 0;
+  font-size: clamp(1.85rem, 3.2vw, 2.5rem);
 }
 .page-heading p {
   margin: 0;
@@ -1037,19 +1037,24 @@ h1 {
 .topup-container {
   background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 16px;
+  border-radius: 22px;
   padding: 32px;
+  box-shadow: 0 4px 24px rgba(15, 23, 42, 0.04);
 }
 
 .current-balance {
-  background: linear-gradient(135deg, #1463ff, #1e3a8a);
-  padding: 32px;
+  background: linear-gradient(135deg, #0b1220 0%, #172554 55%, #1d4ed8 100%);
+  padding: 32px 36px;
   border-radius: 20px;
-  margin-bottom: 40px;
+  margin-bottom: 28px;
   display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 12px 24px -8px rgba(20, 99, 255, 0.4);
+  box-shadow: 0 14px 32px -10px rgba(15, 23, 42, 0.32);
   color: white;
 }
 
@@ -1249,18 +1254,18 @@ h3 {
 
 .amount-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-  margin-bottom: 40px;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 16px;
+  margin-bottom: 32px;
 }
 
 .amount-card {
-  border: 2px solid var(--border);
+  border: 1.5px solid var(--border);
   border-radius: 16px;
-  padding: 28px 20px;
+  padding: 38px 18px 22px;
   text-align: center;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
   position: relative;
   overflow: hidden;
   background: var(--surface);

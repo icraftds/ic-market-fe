@@ -107,7 +107,7 @@ function walk(dir, out = []) {
   return out
 }
 test('CSRF: tidak ada fetch mutasi di luar jalur useApi/useProductApi', () => {
-  const allowed = new Set(['app/composables/useProductApi.js', 'app/composables/useSsoAuth.js', 'app/services/http.js', 'app/components/SiteNav.vue', 'app/services/errors.js'])
+  const allowed = new Set(['app/composables/useProductApi.js', 'app/composables/useSsoAuth.js', 'app/services/http.js', 'app/services/errors.js'])
   const offenders = []
   for (const f of walk('app')) {
     if (allowed.has(f) || f.startsWith('app/mocks')) continue
@@ -121,8 +121,6 @@ test('CSRF: tidak ada fetch mutasi di luar jalur useApi/useProductApi', () => {
   const mutating = sso.match(/transport\([^)]*method: '(POST|PUT|PATCH|DELETE)'[^\n]*/g) || []
   assert.ok(mutating.length >= 2)
   for (const m of mutating) assert.match(m, /X-CSRF-Token/, m)
-  const nav = readFileSync('app/components/SiteNav.vue', 'utf8')
-  assert.ok(!/\$fetch\([^)]*method:\s*'(POST|PUT|PATCH|DELETE)'/.test(nav))
 })
 
 test('JSON-LD: unhead meng-escape </script> pada skrip ld+json (guard upgrade)', async () => {
