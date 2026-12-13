@@ -1,229 +1,148 @@
 <script setup>
-useSeoMeta({ title: 'Panduan Membeli Aset Digital dengan iCoin', description: 'Panduan langkah demi langkah membeli aset digital di IC Market, dari top up iCoin sampai download.' })
-definePageMeta({ layout: 'default' })
+definePageMeta({ layout: 'storefront' })
+useSeoMeta({
+  title: 'Panduan Pembelian & Panduan Seller | IC Market',
+  description: 'Panduan langkah demi langkah membeli aset digital dengan iCoin-Z serta panduan membuka toko dan berjualan sebagai seller di IC Market.'
+})
 
-const steps = [
+const buyerSteps = [
   {
-    icon: 'fa-solid fa-magnifying-glass',
-    title: '1. Temukan Produk',
-    desc: 'Jelajahi koleksi aset digital premium kami melalui kolom pencarian atau filter kategori di halaman utama.',
-    color: '#60a5fa'
+    num: '01',
+    icon: 'material-symbols:search',
+    title: 'Temukan Produk',
+    desc: 'Jelajahi katalog template web, UI kit, source code, atau aset digital lain lewat pencarian maupun filter kategori.'
   },
   {
-    icon: 'fa-solid fa-cart-plus',
-    title: '2. Tambahkan ke Keranjang',
-    desc: 'Pilih lisensi yang sesuai dan klik tombol tambahkan ke keranjang. Lanjutkan berbelanja atau langsung checkout.',
-    color: '#34d399'
+    num: '02',
+    icon: 'material-symbols:add-shopping-cart',
+    title: 'Tambahkan ke Keranjang',
+    desc: 'Periksa preview, spesifikasi, dan add-on yang tersedia, lalu tambahkan produk pilihan ke keranjang belanja.'
   },
   {
-    icon: 'fa-solid fa-wallet',
-    title: '3. Selesaikan Pembayaran',
-    desc: 'Gunakan metode pembayaran QRIS otomatis yang cepat dan aman, atau gunakan saldo iCoin-Z Anda.',
-    color: '#f472b6'
+    num: '03',
+    icon: 'material-symbols:account-balance-wallet-outline',
+    title: 'Bayar dengan iCoin-Z',
+    desc: 'Pastikan saldo iCoin-Z mencukupi (top up instan via DOKU), pasang kode voucher bila ada, lalu konfirmasi checkout.'
   },
   {
-    icon: 'fa-solid fa-cloud-arrow-down',
-    title: '4. Akses Instan',
-    desc: 'Begitu pembayaran terverifikasi, aset Anda langsung siap diunduh di dashboard tanpa waktu tunggu.',
-    color: '#fbbf24'
+    num: '04',
+    icon: 'material-symbols:cloud-download-outline',
+    title: 'Unduh Instan',
+    desc: 'Begitu pembayaran berhasil, file produk langsung terbuka dan siap diunduh kapan saja dari halaman Pesanan Saya.'
+  }
+]
+
+const sellerSteps = [
+  {
+    num: '01',
+    icon: 'material-symbols:storefront-outline',
+    title: 'Ajukan Buka Toko',
+    desc: 'Masuk dengan akun iCraft lalu lengkapi profil toko, rekening pencairan, dan verifikasi identitas di halaman Buka Toko.'
+  },
+  {
+    num: '02',
+    icon: 'material-symbols:fact-check-outline',
+    title: 'Verifikasi Admin',
+    desc: 'Tim IC Market meninjau pengajuan toko kamu. Setelah disetujui, akses penuh Seller Center langsung aktif.'
+  },
+  {
+    num: '03',
+    icon: 'material-symbols:upload-file-outline',
+    title: 'Unggah Produk Digital',
+    desc: 'Lengkapi judul, deskripsi, galeri gambar/GIF, file ZIP produk, serta opsi add-on dan live preview agar lebih menarik.'
+  },
+  {
+    num: '04',
+    icon: 'material-symbols:payments-outline',
+    title: 'Terima Pesanan & Cairkan Dana',
+    desc: 'Pantau penjualan dari Seller Center dan ajukan penarikan saldo (payout) langsung ke rekening bank terdaftar.'
   }
 ]
 </script>
 
 <template>
-  <main class="guide-page">
-    <div class="guide-hero">
-      <div class="glow-bg"></div>
-      <div class="hero-badge">Mudah & Cepat</div>
-      <h1 class="gradient-text">Panduan Pembelian</h1>
-      <p>Hanya butuh 4 langkah mudah untuk mendapatkan aset digital berkualitas di IC Market.</p>
-    </div>
+  <div class="tw:mx-auto tw:max-w-shop tw:px-4 tw:pt-10 tw:pb-20 tw:lg:px-6">
+    <!-- Hero -->
+    <section class="tw:mx-auto tw:max-w-[740px] tw:text-center">
+      <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-solid tw:border-[#cfe1ff] tw:bg-[#eaf2ff] tw:px-3.5 tw:py-1 tw:font-mono tw:text-[11px] tw:font-bold tw:tracking-[0.06em] tw:text-brand tw:uppercase">
+        <Icon name="material-symbols:menu-book-outline" class="tw:size-3.5" aria-hidden="true" />
+        Panduan IC Market
+      </span>
+      <h1 class="tw:mt-4 tw:mb-0 tw:font-display tw:text-[length:clamp(30px,4.2vw,44px)] tw:leading-[1.1] tw:font-extrabold tw:tracking-[-0.03em] tw:text-ink">
+        Panduan Pembeli &amp; Seller
+      </h1>
+      <p class="tw:mx-auto tw:mt-3 tw:mb-0 tw:max-w-[560px] tw:font-sans tw:text-[15.5px] tw:leading-[1.6] tw:text-ink-2">
+        Langkah ringkas untuk mulai berbelanja aset digital maupun membuka toko kreator di ekosistem IC Market.
+      </p>
 
-    <div class="guide-container">
-      <div class="steps-grid">
-        <div v-for="(step, idx) in steps" :key="idx" class="step-card">
-          <div class="step-icon-wrapper" :style="{ background: `rgba(255,255,255,0.05)`, color: step.color }">
-            <i :class="step.icon"></i>
-            <div class="icon-glow" :style="{ background: step.color }"></div>
-          </div>
-          <h3>{{ step.title }}</h3>
-          <p>{{ step.desc }}</p>
-        </div>
+      <div class="tw:mt-6 tw:flex tw:flex-wrap tw:justify-center tw:gap-2.5">
+        <a href="#pembelian" class="tw:inline-flex tw:min-h-10 tw:items-center tw:gap-1.5 tw:rounded-xl tw:bg-ink tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:no-underline tw:hover:bg-ink-2">
+          Panduan Pembelian
+        </a>
+        <a href="#seller" class="tw:inline-flex tw:min-h-10 tw:items-center tw:gap-1.5 tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-ink tw:no-underline tw:hover:border-brand tw:hover:text-brand">
+          Panduan Seller
+        </a>
       </div>
-      
-      <div class="action-section">
-        <NuxtLink to="/" class="btn-start">
-          Mulai Belanja <i class="fa-solid fa-arrow-right"></i>
+    </section>
+
+    <!-- Panduan Pembelian -->
+    <section id="pembelian" class="tw:mt-12 tw:scroll-mt-28">
+      <div class="tw:mb-5 tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-3">
+        <div>
+          <span class="tw:font-mono tw:text-[11px] tw:font-bold tw:tracking-[0.08em] tw:text-brand tw:uppercase">Untuk Pembeli</span>
+          <h2 class="tw:mt-1 tw:mb-0 tw:font-display tw:text-2xl tw:font-extrabold tw:text-ink">Panduan Pembelian</h2>
+        </div>
+        <NuxtLink to="/" class="tw:inline-flex tw:items-center tw:gap-1.5 tw:font-sans tw:text-sm tw:font-bold tw:text-brand tw:no-underline tw:hover:underline">
+          Mulai Belanja <Icon name="material-symbols:arrow-forward" class="tw:size-4" aria-hidden="true" />
         </NuxtLink>
       </div>
-    </div>
-    <SiteFooter />
-  </main>
+
+      <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
+        <article
+          v-for="s in buyerSteps"
+          :key="s.num"
+          class="ui-lift tw:flex tw:flex-col tw:gap-3 tw:rounded-[20px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-6 tw:shadow-[0_2px_12px_rgba(15,23,42,0.03)]"
+        >
+          <div class="tw:flex tw:items-center tw:justify-between">
+            <span class="tw:grid tw:size-11 tw:place-items-center tw:rounded-xl tw:bg-[#eff6ff] tw:text-brand">
+              <Icon :name="s.icon" class="tw:size-6" aria-hidden="true" />
+            </span>
+            <span class="tw:font-mono tw:text-xs tw:font-bold tw:text-muted">{{ s.num }}</span>
+          </div>
+          <h3 class="tw:m-0 tw:font-display tw:text-lg tw:font-extrabold tw:text-ink">{{ s.title }}</h3>
+          <p class="tw:m-0 tw:font-sans tw:text-sm tw:leading-[1.6] tw:text-ink-2">{{ s.desc }}</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Panduan Seller -->
+    <section id="seller" class="tw:mt-14 tw:scroll-mt-28">
+      <div class="tw:mb-5 tw:flex tw:flex-wrap tw:items-end tw:justify-between tw:gap-3">
+        <div>
+          <span class="tw:font-mono tw:text-[11px] tw:font-bold tw:tracking-[0.08em] tw:text-ok tw:uppercase">Untuk Kreator</span>
+          <h2 class="tw:mt-1 tw:mb-0 tw:font-display tw:text-2xl tw:font-extrabold tw:text-ink">Panduan Seller</h2>
+        </div>
+        <NuxtLink to="/seller/register" class="tw:inline-flex tw:items-center tw:gap-1.5 tw:font-sans tw:text-sm tw:font-bold tw:text-brand tw:no-underline tw:hover:underline">
+          Ajukan Buka Toko <Icon name="material-symbols:arrow-forward" class="tw:size-4" aria-hidden="true" />
+        </NuxtLink>
+      </div>
+
+      <div class="tw:grid tw:gap-4 tw:sm:grid-cols-2 tw:lg:grid-cols-4">
+        <article
+          v-for="s in sellerSteps"
+          :key="s.num"
+          class="ui-lift tw:flex tw:flex-col tw:gap-3 tw:rounded-[20px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-6 tw:shadow-[0_2px_12px_rgba(15,23,42,0.03)]"
+        >
+          <div class="tw:flex tw:items-center tw:justify-between">
+            <span class="tw:grid tw:size-11 tw:place-items-center tw:rounded-xl tw:bg-[#ecfdf5] tw:text-ok">
+              <Icon :name="s.icon" class="tw:size-6" aria-hidden="true" />
+            </span>
+            <span class="tw:font-mono tw:text-xs tw:font-bold tw:text-muted">{{ s.num }}</span>
+          </div>
+          <h3 class="tw:m-0 tw:font-display tw:text-lg tw:font-extrabold tw:text-ink">{{ s.title }}</h3>
+          <p class="tw:m-0 tw:font-sans tw:text-sm tw:leading-[1.6] tw:text-ink-2">{{ s.desc }}</p>
+        </article>
+      </div>
+    </section>
+  </div>
 </template>
-
-<style scoped>
-.guide-page {
-  min-height: calc(100vh - 140px);
-  background: var(--bg-color, #0f172a);
-  position: relative;
-  overflow: hidden;
-  color: white;
-  padding-bottom: 100px;
-}
-
-.glow-bg {
-  position: absolute;
-  top: -30%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 800px;
-  height: 800px;
-  background: radial-gradient(circle, rgba(167, 139, 250, 0.15) 0%, rgba(15, 23, 42, 0) 60%);
-  z-index: 0;
-  pointer-events: none;
-}
-
-.guide-hero {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 80px 20px 60px;
-}
-
-.hero-badge {
-  display: inline-block;
-  padding: 6px 16px;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 30px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-  margin-bottom: 24px;
-  backdrop-filter: blur(10px);
-}
-
-.gradient-text {
-  font-family: 'Outfit', sans-serif;
-  font-size: 3.5rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 16px;
-}
-
-.guide-hero p {
-  color: #94a3b8;
-  font-size: 1.1rem;
-  max-width: 500px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
-.guide-container {
-  position: relative;
-  z-index: 1;
-  max-width: 1000px;
-  margin: 0 auto;
-  padding: 0 20px;
-}
-
-.steps-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 24px;
-  margin-bottom: 60px;
-}
-
-.step-card {
-  background: rgba(255, 255, 255, 0.02);
-  border: 1px solid rgba(255, 255, 255, 0.05);
-  border-radius: 20px;
-  padding: 32px 24px;
-  text-align: center;
-  backdrop-filter: blur(10px);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  position: relative;
-  overflow: hidden;
-}
-
-.step-card:hover {
-  background: rgba(255, 255, 255, 0.05);
-  border-color: rgba(255, 255, 255, 0.1);
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px -10px rgba(0, 0, 0, 0.3);
-}
-
-.step-icon-wrapper {
-  width: 72px;
-  height: 72px;
-  border-radius: 20px;
-  margin: 0 auto 24px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 2rem;
-  position: relative;
-}
-
-.icon-glow {
-  position: absolute;
-  width: 100%;
-  height: 100%;
-  border-radius: 20px;
-  filter: blur(20px);
-  opacity: 0.2;
-  z-index: -1;
-  transition: opacity 0.3s;
-}
-
-.step-card:hover .icon-glow {
-  opacity: 0.4;
-}
-
-.step-card h3 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-  color: #f8fafc;
-  margin-bottom: 12px;
-}
-
-.step-card p {
-  color: #cbd5e1;
-  font-size: 0.95rem;
-  line-height: 1.6;
-}
-
-.action-section {
-  text-align: center;
-}
-
-.btn-start {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-  padding: 16px 36px;
-  background: linear-gradient(135deg, #a78bfa, #ec4899);
-  color: white;
-  text-decoration: none;
-  border-radius: 50px;
-  font-weight: 700;
-  font-size: 1.1rem;
-  letter-spacing: 0.5px;
-  transition: all 0.3s ease;
-  box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.4);
-}
-
-.btn-start:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 15px 25px -5px rgba(236, 72, 153, 0.5);
-}
-
-@media (max-width: 768px) {
-  .gradient-text { font-size: 2.5rem; }
-  .steps-grid { grid-template-columns: 1fr; }
-}
-</style>

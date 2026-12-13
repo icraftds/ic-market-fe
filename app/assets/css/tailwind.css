@@ -16,6 +16,7 @@
 @source "../../components/shop";
 @source "../../layouts/storefront.vue";
 @source "../../layouts/seller-center.vue";
+@source "../../layouts/dashboard.vue";
 
 /* Token desain: dipetakan dari variabel yang sudah ada di style.css supaya warna tetap satu sumber. */
 @theme {

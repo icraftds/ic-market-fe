@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { useApi } from '~/services'
-import { isMockMode, loginUrl, safeReturnTo } from '~/utils/authRouting'
+import { isMockMode, loginUrl, safeReturnTo, STRICT_ADMIN_EMAIL, effectiveRole } from '~/utils/authRouting'
 
 // Pengguna tiruan per peran (mode desain).
 const makeUser = (role) => {
@@ -9,7 +9,7 @@ const makeUser = (role) => {
     return { name: 'IC Market Seller', initial: 'I', role: 'seller', hasStore: true, storeName: 'Creative Studio', storeSlug: 'creative-studio' }
   }
   if (role === 'admin') {
-    return { name: 'IC Market Admin', initial: 'I', role: 'admin', hasStore: false, storeName: null, storeSlug: null }
+    return { name: 'IC Market Admin', initial: 'I', email: STRICT_ADMIN_EMAIL, role: 'admin', hasStore: false, storeName: null, storeSlug: null }
   }
   return { name: 'IC Market Buyer', initial: 'I', role: 'buyer', hasStore: false, storeName: null, storeSlug: null }
 }
@@ -23,7 +23,7 @@ const fromSession = (s, store, appStatus = null) => {
     name,
     initial: String(name).trim().charAt(0).toUpperCase() || 'U',
     email: s.email ?? null,
-    role: s.role || 'buyer',
+    role: effectiveRole(s.email, s.role),
     hasStore: !!store || !!storeStatus,
     storeName: store?.name ?? null,
     storeSlug: store?.slug ?? null,
@@ -47,6 +47,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isLoggedIn = computed(() => user.value !== null)
   const role = computed(() => user.value?.role ?? null)
   const isSeller = computed(() => user.value?.role === 'seller')
+  const isAdmin = computed(() => user.value?.role === 'admin')
   const hasStore = computed(() => !!store.value || !!storeStatus.value || !!user.value?.hasStore)
   const ready = computed(() => status.value === 'ready')
 
@@ -201,5 +202,5 @@ export const useAuthStore = defineStore('auth', () => {
     status.value = 'ready'
   }
 
-  return { user, status, ready, role, store, storeStatus, applicationStatus, hasStore, isMock, isLoggedIn, isSeller, init, ensureSession, refresh, syncAccountStatus, loginMock, loginHref, requireLogin, logout }
+  return { user, status, ready, role, store, storeStatus, applicationStatus, hasStore, isMock, isLoggedIn, isSeller, isAdmin, init, ensureSession, refresh, syncAccountStatus, loginMock, loginHref, requireLogin, logout }
 })

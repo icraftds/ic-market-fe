@@ -27,6 +27,7 @@ const links = computed(() => {
     list.push({ label: 'Pesanan Saya', to: '/orders', tone: 'plain' }, { label: 'Voucher Saya', to: '/vouchers', tone: 'plain' })
   }
   if (auth.ready && sellerItem.value.kind === 'store') list.push({ label: 'Seller Center', to: '/seller', tone: 'brand' })
+  if (auth.ready && auth.role === 'admin') list.push({ label: 'Admin Panel', to: '/admin', tone: 'brand' })
   return list
 })
 

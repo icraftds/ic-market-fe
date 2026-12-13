@@ -1,194 +1,81 @@
 <script setup>
-useSeoMeta({ title: 'FAQ – Pertanyaan Umum Pembeli & Seller', description: 'Jawaban atas pertanyaan umum tentang pembelian, pembayaran iCoin, dan penjualan di IC Market.' })
-definePageMeta({ layout: 'default' })
 import { ref } from 'vue'
+
+definePageMeta({ layout: 'storefront' })
+useSeoMeta({
+  title: 'FAQ – Pertanyaan Umum Pembeli & Seller | IC Market',
+  description: 'Jawaban atas pertanyaan umum tentang pembelian, pembayaran iCoin-Z, lisensi, dan penjualan di IC Market.'
+})
 
 const activeFaq = ref(0)
 
 const faqs = [
   {
     q: 'Apa itu IC Market?',
-    a: 'IC Market adalah platform premium untuk membeli dan menjual aset digital seperti template website, UI kit, dan source code berkualitas tinggi yang dirancang khusus untuk memenuhi kebutuhan developer dan desainer di Indonesia.'
+    a: 'IC Market adalah platform marketplace aset digital untuk membeli dan menjual template website, UI kit, source code, grafis, dan audio berkualitas tinggi bagi developer dan desainer di Indonesia.'
   },
   {
     q: 'Bagaimana cara membeli produk?',
-    a: 'Prosesnya sangat instan: Pilih produk > Tambahkan ke Keranjang > Lanjut Pembayaran. Setelah pembayaran sukses, Anda akan langsung menerima akses unduhan otomatis tanpa waktu tunggu.'
+    a: 'Pilih produk yang diinginkan, tambahkan ke keranjang, lalu lanjutkan ke halaman checkout. Setelah pembayaran terverifikasi, file produk langsung tersedia dan bisa diunduh dari halaman Pesanan Saya.'
   },
   {
     q: 'Metode pembayaran apa saja yang tersedia?',
-    a: 'Kami mendukung pembayaran melalui koin internal (iCoin-Z) dan QRIS otomatis (didukung oleh berbagai dompet digital seperti GoPay, OVO, Dana, dan Mobile Banking).'
+    a: 'Transaksi pembelian menggunakan saldo iCoin-Z. Kamu bisa top up saldo iCoin-Z secara instan melalui DOKU Payment Gateway (QRIS, Virtual Account, E-Wallet, dan Kartu).'
   },
   {
     q: 'Apakah saya mendapatkan pembaruan (update) produk?',
-    a: 'Tentu. Setiap pembelian mencakup pembaruan gratis seumur hidup jika penjual mengunggah versi terbaru dari aset tersebut.'
+    a: 'Ya. Setiap pembelian mencakup pembaruan gratis apabila kreator mengunggah versi terbaru dari aset digital tersebut.'
   },
   {
-    q: 'Apakah ada dukungan teknis?',
-    a: 'Setiap produk berhak mendapatkan dukungan teknis langsung dari penjual (kreator) selama 30 hari setelah pembelian, memastikan proyek Anda berjalan lancar.'
+    q: 'Apakah ada dukungan teknis setelah pembelian?',
+    a: 'Setiap produk berhak mendapatkan dukungan teknis dasar langsung dari penjual (kreator) selama 30 hari pasca-pembelian terkait instalasi dan perbaikan bug fatal.'
+  },
+  {
+    q: 'Bagaimana cara mulai berjualan di IC Market?',
+    a: 'Klik menu Buka Toko, lengkapi formulir onboarding seller, lalu tunggu verifikasi admin. Setelah toko disetujui, kamu dapat langsung mengunggah dan menerbitkan produk digitalmu.'
   }
 ]
-const faqItems = faqs.map((faq, id) => ({ id, title: faq.q, content: faq.a }))
 
-const toggleFaq = (index) => {
-  activeFaq.value = activeFaq.value === index ? null : index
-}
+const faqItems = faqs.map((faq, id) => ({ id, title: faq.q, content: faq.a }))
 </script>
 
 <template>
-  <main class="faq-page">
-    <div class="faq-hero">
-      <div class="glow-bg"></div>
-      <h1 class="gradient-text">Tanya Jawab</h1>
-      <p>Temukan jawaban untuk pertanyaan yang paling sering ditanyakan seputar layanan IC Market.</p>
-    </div>
+  <div class="tw:mx-auto tw:max-w-shop tw:px-4 tw:pt-10 tw:pb-20 tw:lg:px-6">
+    <!-- Header -->
+    <section class="tw:mx-auto tw:max-w-[720px] tw:text-center">
+      <span class="tw:inline-flex tw:items-center tw:gap-1.5 tw:rounded-full tw:border tw:border-solid tw:border-[#cfe1ff] tw:bg-[#eaf2ff] tw:px-3.5 tw:py-1 tw:font-mono tw:text-[11px] tw:font-bold tw:tracking-[0.06em] tw:text-brand tw:uppercase">
+        <Icon name="material-symbols:help-outline" class="tw:size-3.5" aria-hidden="true" />
+        Pusat Bantuan
+      </span>
+      <h1 class="tw:mt-4 tw:mb-0 tw:font-display tw:text-[length:clamp(30px,4.2vw,44px)] tw:leading-[1.1] tw:font-extrabold tw:tracking-[-0.03em] tw:text-ink">
+        Pertanyaan yang Sering Ditanyakan
+      </h1>
+      <p class="tw:mx-auto tw:mt-3 tw:mb-0 tw:max-w-[540px] tw:font-sans tw:text-[15.5px] tw:leading-[1.6] tw:text-ink-2">
+        Temukan jawaban cepat seputar pembelian aset digital, top up iCoin-Z, lisensi, hingga cara berjualan di IC Market.
+      </p>
+    </section>
 
-    <div class="faq-container">
-      <div class="faq-wrapper">
+    <!-- Accordion -->
+    <section class="tw:mx-auto tw:mt-10 tw:max-w-[820px]">
+      <div class="tw:rounded-[22px] tw:border tw:border-solid tw:border-line tw:bg-surface tw:p-4 tw:shadow-[0_4px_20px_rgba(15,23,42,0.04)] tw:md:p-6">
         <UiAccordion v-model="activeFaq" :items="faqItems" />
       </div>
-    </div>
-    <SiteFooter />
-  </main>
+    </section>
+
+    <!-- Contact CTA -->
+    <section class="tw:mx-auto tw:mt-8 tw:flex tw:max-w-[820px] tw:flex-wrap tw:items-center tw:justify-between tw:gap-4 tw:rounded-[20px] tw:border tw:border-solid tw:border-[#dbeafe] tw:bg-[#f5f9ff] tw:p-6">
+      <div>
+        <h2 class="tw:m-0 tw:font-display tw:text-lg tw:font-extrabold tw:text-ink">Masih ada pertanyaan lain?</h2>
+        <p class="tw:m-0 tw:mt-1 tw:font-sans tw:text-sm tw:text-ink-2">Lihat panduan lengkap atau hubungi tim dukungan IC Market.</p>
+      </div>
+      <div class="tw:flex tw:flex-wrap tw:gap-2.5">
+        <NuxtLink to="/panduan" class="tw:inline-flex tw:min-h-10 tw:items-center tw:gap-1.5 tw:rounded-xl tw:border tw:border-solid tw:border-line tw:bg-surface tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-ink tw:no-underline tw:hover:border-brand tw:hover:text-brand">
+          Lihat Panduan
+        </NuxtLink>
+        <NuxtLink to="/kebijakan#hubungi" class="tw:inline-flex tw:min-h-10 tw:items-center tw:gap-1.5 tw:rounded-xl tw:bg-brand tw:px-4 tw:font-sans tw:text-xs tw:font-bold tw:text-white tw:no-underline tw:hover:bg-[#1d4ed8]">
+          Hubungi Kami
+        </NuxtLink>
+      </div>
+    </section>
+  </div>
 </template>
-
-<style scoped>
-.faq-page {
-  min-height: calc(100vh - 140px);
-  background: var(--bg-color, #0f172a);
-  position: relative;
-  overflow: hidden;
-  color: white;
-  padding-bottom: 80px;
-}
-
-.glow-bg {
-  position: absolute;
-  top: -20%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 600px;
-  background: radial-gradient(circle, rgba(20, 114, 255, 0.15) 0%, rgba(15, 23, 42, 0) 70%);
-  z-index: 0;
-  pointer-events: none;
-}
-
-.faq-hero {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 80px 20px 40px;
-}
-
-.gradient-text {
-  font-family: 'Outfit', sans-serif;
-  font-size: 3.5rem;
-  font-weight: 800;
-  background: linear-gradient(135deg, #60a5fa 0%, #a78bfa 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  margin-bottom: 16px;
-}
-
-.faq-hero p {
-  color: #94a3b8;
-  font-size: 1.1rem;
-  max-width: 500px;
-  margin: 0 auto;
-  line-height: 1.6;
-}
-
-.faq-container {
-  position: relative;
-  z-index: 1;
-  max-width: 800px;
-  margin: 0 auto;
-  padding: 0 20px 72px;
-}
-
-.faq-wrapper {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.faq-card {
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 16px;
-  padding: 24px;
-  cursor: pointer;
-  backdrop-filter: blur(10px);
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  overflow: hidden;
-}
-
-.faq-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.5);
-}
-
-.faq-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-}
-
-.faq-header h3 {
-  font-family: 'Outfit', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 600;
-  color: #f8fafc;
-  margin: 0;
-  line-height: 1.4;
-}
-
-.icon-toggle {
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-  flex-shrink: 0;
-}
-
-.faq-card.active {
-  background: rgba(20, 114, 255, 0.1);
-  border-color: rgba(20, 114, 255, 0.3);
-}
-
-.faq-card.active .icon-toggle {
-  background: var(--primary, #1472ff);
-  transform: rotate(180deg);
-}
-
-.faq-body {
-  max-height: 0;
-  opacity: 0;
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.faq-card.active .faq-body {
-  max-height: 200px;
-  opacity: 1;
-  margin-top: 16px;
-}
-
-.faq-body p {
-  color: #cbd5e1;
-  line-height: 1.7;
-  margin: 0;
-}
-
-@media (max-width: 768px) {
-  .gradient-text {
-    font-size: 2.5rem;
-  }
-}
-</style>

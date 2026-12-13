@@ -16,7 +16,7 @@ const route = useRoute()
 const config = useRuntimeConfig()
 const session = useState('icmarket-auth-session', () => null)
 const authStatus = useState('icmarket-auth-status', () => 'idle')
-const privateScreen = computed(() => route.path.startsWith('/admin/') || route.path.startsWith('/seller/') || ['/profile', '/cart', '/checkout', '/orders', '/payment', '/success', '/topup', '/vouchers'].includes(route.path))
+const privateScreen = computed(() => route.path === '/admin' || route.path.startsWith('/admin/') || route.path.startsWith('/seller/') || ['/profile', '/cart', '/checkout', '/orders', '/payment', '/success', '/topup', '/vouchers'].includes(route.path))
 const noindexPaths = ['/login', '/register', '/auto-login', '/access-denied']
 const siteUrl = String(config.public.siteUrl || '').replace(/\/$/, '')
 useHead(() => ({

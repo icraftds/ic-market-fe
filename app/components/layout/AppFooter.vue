@@ -24,9 +24,9 @@ const columns = computed(() => [
     title: 'Bantuan',
     links: [
       { label: 'FAQ', to: '/faq' },
-      { label: 'Panduan Pembelian', to: '/panduan' },
+      { label: 'Panduan Pembelian', to: '/panduan#pembelian' },
       { label: 'Kebijakan Layanan', to: '/kebijakan' },
-      { label: 'Hubungi Kami', to: '/kebijakan' }
+      { label: 'Hubungi Kami', to: '/kebijakan#hubungi' }
     ]
   },
   {
@@ -34,7 +34,7 @@ const columns = computed(() => [
     links: [
       { label: 'Buka Toko', to: '/seller/register' },
       { label: 'Seller Center', to: '/seller' },
-      { label: 'Panduan Seller', to: '/panduan' },
+      { label: 'Panduan Seller', to: '/panduan#seller' },
       { label: 'Blog', to: '/blog' }
     ]
   }

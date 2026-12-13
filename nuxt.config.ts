@@ -62,6 +62,8 @@ export default defineNuxtConfig({
     '/cart': { ssr: false },
     '/checkout': { ssr: false },
     '/topup': { ssr: false },
+    '/admin': { ssr: false },
+    '/admin/**': { ssr: false },
     '/seller/**': { ssr: false },
     '/seller/register': { ssr: true },
     '/akun/**': { ssr: false },

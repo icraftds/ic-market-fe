@@ -1,4 +1,4 @@
-import { isPublicV2Path, isPrivateV2Path, safeReturnTo } from '~/utils/authRouting'
+import { isPublicV2Path, isPrivateV2Path, safeReturnTo, effectiveRole } from '~/utils/authRouting'
 
 export default defineNuxtRouteMiddleware(async (to) => {
     const config = useRuntimeConfig()
@@ -32,7 +32,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     }
 
     if (config.public.ssoEnabled) {
-        if (!session.value && (path.startsWith('/admin/') || path.startsWith('/seller/') || ['/profile', '/cart', '/checkout', '/orders', '/payment', '/success', '/topup', '/vouchers'].includes(path))) {
+        if (!session.value && (path === '/admin' || path.startsWith('/admin/') || path.startsWith('/seller/') || ['/profile', '/cart', '/checkout', '/orders', '/payment', '/success', '/topup', '/vouchers'].includes(path))) {
             if (import.meta.client) {
                 authPending.redirect('/auth/start?return_to=' + encodeURIComponent(safeReturnTo(to.fullPath)))
                 return false
@@ -40,7 +40,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
             return navigateTo('/auth/start?return_to=' + encodeURIComponent(safeReturnTo(to.fullPath)), { external: true, redirectCode: 303 })
         }
     }
-    const role = session.value?.role || null
+    const role = session.value ? effectiveRole(session.value.email, session.value.role) : null
 
     const requireLogin = () => {
         if (session.value) {
@@ -74,7 +74,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
             return loginRedirect
         }
 
-        if (!['buyer', 'seller'].includes(role)) {
+        if (!['buyer', 'seller', 'admin'].includes(role)) {
             return deny('buyer,seller')
         }
 
@@ -89,7 +89,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
             return loginRedirect
         }
 
-        if (role !== 'seller') {
+        if (!['seller', 'admin'].includes(role)) {
             return deny('seller')
         }
 
@@ -114,8 +114,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
         return
     }
 
-    // Halaman admin lainnya hanya untuk admin.
-    if (path.startsWith('/admin/')) {
+    // Halaman admin lainnya hanya untuk strict admin (icraft.digitals@gmail.com).
+    if (path === '/admin' || path.startsWith('/admin/')) {
         const loginRedirect = requireLogin()
 
         if (loginRedirect) {

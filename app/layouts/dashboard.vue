@@ -1,13 +1,23 @@
 <script setup>
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { effectiveRole } from '~/utils/authRouting'
 
 const route = useRoute()
 const { session, logout } = useDemoAuth()
 const isSidebarOpen = ref(false)
 const isUserMenuOpen = ref(false)
+const userWrap = ref(null)
 
-const role = computed(() => session.value?.role || null)
-const inAdmin = computed(() => route.path.startsWith('/admin/'))
+const role = computed(() => (session.value ? effectiveRole(session.value.email, session.value.role) : null))
+const roleDisplay = computed(() => ({ admin: 'Super Admin', seller: 'Seller', buyer: 'Buyer' }[role.value] || role.value || ''))
+const firstName = computed(() => String(session.value?.name || '').trim().split(/\s+/)[0] || 'Akun')
+const inAdmin = computed(() => route.path === '/admin' || route.path.startsWith('/admin/'))
+
+const onDocClick = (e) => {
+  if (isUserMenuOpen.value && userWrap.value && !userWrap.value.contains(e.target)) isUserMenuOpen.value = false
+}
+onMounted(() => document.addEventListener('click', onDocClick))
+onBeforeUnmount(() => document.removeEventListener('click', onDocClick))
 
 const sellerGroups = [
   {
@@ -28,6 +38,13 @@ const sellerGroups = [
 ]
 
 const adminGroups = [
+  {
+    label: 'Ringkasan',
+    items: [
+      { to: '/admin', label: 'Dashboard', icon: 'material-symbols:dashboard-outline', exact: true },
+      { to: '/admin/users', label: 'Pengguna', icon: 'material-symbols:group-outline' }
+    ]
+  },
   {
     label: 'Verifikasi',
     items: [
@@ -59,9 +76,15 @@ const adminGroups = [
 const groups = computed(() => (inAdmin.value ? adminGroups : sellerGroups))
 const areaLabel = computed(() => (inAdmin.value ? 'Admin Panel' : 'Seller Center'))
 
+const isActive = (item) => {
+  const to = typeof item === 'string' ? item : item.to
+  const exact = typeof item === 'object' && item.exact
+  return exact ? route.path === to : (route.path === to || route.path.startsWith(to + '/'))
+}
+
 const currentItem = computed(() => {
   for (const group of groups.value) {
-    const hit = group.items.find((item) => route.path === item.to || route.path.startsWith(item.to + '/'))
+    const hit = group.items.find((item) => isActive(item))
     if (hit) return hit
   }
   return null
@@ -70,8 +93,6 @@ const pageTitle = computed(() => {
   if (route.path === '/seller/products/create') return 'Tambah Produk'
   return currentItem.value?.label || areaLabel.value
 })
-
-const isActive = (to) => route.path === to || route.path.startsWith(to + '/')
 
 watch(() => route.path, () => {
   isSidebarOpen.value = false
@@ -105,7 +126,7 @@ const handleLogout = async () => {
             :key="item.to"
             :to="item.to"
             class="nav-link"
-            :class="{ active: isActive(item.to) }"
+            :class="{ active: isActive(item) }"
           >
             <Icon :name="item.icon" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" />
             <span>{{ item.label }}</span>
@@ -135,12 +156,12 @@ const handleLogout = async () => {
             <Icon name="material-symbols:add" class="tw:size-[18px] tw:shrink-0" aria-hidden="true" /><span>Tambah Produk</span>
           </NuxtLink>
 
-          <div v-if="session" class="user-wrap">
+          <div v-if="session" ref="userWrap" class="user-wrap">
             <button type="button" class="user-chip" @click="isUserMenuOpen = !isUserMenuOpen">
               <span class="avatar">{{ (session.name || '?').charAt(0).toUpperCase() }}</span>
               <span class="user-meta">
-                <strong>{{ session.name }}</strong>
-                <small>{{ session.role }}</small>
+                <strong>{{ firstName }}</strong>
+                <small>{{ roleDisplay }}</small>
               </span>
               <Icon name="material-symbols:expand-more" class="tw:size-[18px] tw:shrink-0 caret" aria-hidden="true" />
             </button>

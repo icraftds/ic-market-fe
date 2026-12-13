@@ -1,6 +1,18 @@
 // Logika murni penentuan akses rute (tanpa dependensi Nuxt; dites dengan node:test).
 import { sellerGuardRedirect, ONBOARDING_PATH } from './onboardingRouting.js'
 
+export const STRICT_ADMIN_EMAIL = 'icraft.digitals@gmail.com'
+
+export function isStrictAdminEmail(email) {
+  return String(email || '').trim().toLowerCase() === STRICT_ADMIN_EMAIL
+}
+
+export function effectiveRole(email, role) {
+  if (isStrictAdminEmail(email)) return 'admin'
+  const r = String(role || '').trim().toLowerCase()
+  return r === 'admin' ? 'buyer' : (r || 'buyer')
+}
+
 // Halaman publik v2: SSR tidak boleh bergantung pada sesi.
 const PUBLIC_EXACT = ['/', '/cari', '/hosting', '/seller/register']
 const PUBLIC_PREFIX = ['/kategori/', '/product/', '/store/']

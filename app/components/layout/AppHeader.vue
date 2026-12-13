@@ -69,7 +69,7 @@ const activeId = computed(() => {
   const it = suggest.value?.items?.[active.value]
   return open.value && it ? `${listboxId}-${it.key}` : undefined
 })
-const roleLabel = computed(() => ({ seller: 'Seller', buyer: 'Pembeli', admin: 'Admin' })[auth.user?.role] || 'Pembeli')
+const roleLabel = computed(() => ({ seller: 'Seller', buyer: 'Pembeli', admin: 'Super Admin' })[auth.user?.role] || 'Pembeli')
 const firstName = computed(() => String(auth.user?.name || '').trim().split(/\s+/)[0] || 'Akun')
 
 watch(q, () => { active.value = -1; dismissed.value = false })
@@ -256,6 +256,14 @@ const select = () => { close(); input.value?.blur() }
                 </template>
 
                 <template v-if="auth.role === 'admin'">
+                  <NuxtLink to="/admin" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:dashboard-outline" class="tw:size-[18px] tw:shrink-0 tw:text-brand" aria-hidden="true" />
+                    <span class="tw:font-semibold tw:text-brand">Admin Dashboard</span>
+                  </NuxtLink>
+                  <NuxtLink to="/admin/users" role="menuitem" :class="ddItemCls" @click="closeMenu">
+                    <Icon name="material-symbols:group-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
+                    <span>Pengguna (Seller &amp; Buyer)</span>
+                  </NuxtLink>
                   <NuxtLink to="/admin/onboardings" role="menuitem" :class="ddItemCls" @click="closeMenu">
                     <Icon name="material-symbols:fact-check-outline" class="tw:size-[18px] tw:shrink-0 tw:text-muted" aria-hidden="true" />
                     <span>Onboarding</span>
