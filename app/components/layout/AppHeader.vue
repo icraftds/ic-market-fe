@@ -70,6 +70,7 @@ const activeId = computed(() => {
   return open.value && it ? `${listboxId}-${it.key}` : undefined
 })
 const roleLabel = computed(() => ({ seller: 'Seller', buyer: 'Pembeli', admin: 'Admin' })[auth.user?.role] || 'Pembeli')
+const firstName = computed(() => String(auth.user?.name || '').trim().split(/\s+/)[0] || 'Akun')
 
 watch(q, () => { active.value = -1; dismissed.value = false })
 
@@ -208,7 +209,7 @@ const select = () => { close(); input.value?.blur() }
                 :class="compact ? 'tw:size-7 tw:text-xs' : 'tw:size-[34px] tw:text-sm'"
               >{{ auth.user?.initial }}</span>
               <span class="tw:flex tw:flex-col tw:leading-[1.2]">
-                <span class="tw:font-sans tw:font-semibold tw:text-ink tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[12px]' : 'tw:text-[13px]'">{{ auth.user?.name }}</span>
+                <span class="tw:font-sans tw:font-semibold tw:text-ink tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[12px]' : 'tw:text-[13px]'">{{ firstName }}</span>
                 <span class="tw:font-mono tw:font-medium tw:text-muted tw:transition-all tw:duration-200" :class="compact ? 'tw:text-[9.5px]' : 'tw:text-[10.5px]'">{{ roleLabel }}</span>
               </span>
               <Icon name="material-symbols:keyboard-arrow-down" class="tw:size-[18px] tw:shrink-0 tw:text-muted tw:transition-transform tw:duration-150" :class="menuOpen ? 'tw:rotate-180' : ''" aria-hidden="true" />
